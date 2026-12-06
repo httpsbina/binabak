@@ -1,50 +1,375 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#302824" />
-    <meta
-      name="description"
-      content="Binafsha Bakhramova / business analytics, political science, research and photography. Explore my work, résumé and life outside work."
-    />
-    <title>Binafsha Bakhramova</title>
-    <link rel="icon" href="assets/ui/finder.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Bowlby+One+SC&family=DM+Serif+Display&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Nothing+You+Could+Do&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="assets/app.css?v=51206bc48a" />
-    <script type="module" src="assets/app.js?v=106c21a2a9"></script>
-  </head>
-  <body>
-    <a class="skip-link" href="#main-content">Skip to content</a>
-    <div class="desktop">
-      <main id="main-content" tabindex="-1">
-        <div class="loading" role="status">Opening Bina’s portfolio…</div>
-      </main>
-      <nav id="dock" class="dock" aria-label="Portfolio apps"></nav>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#252720">
+  <meta name="description" content="Binafsha Bakhramova, Northeastern student working on redistricting research, urban data, and software. Selected projects, résumé, and photography.">
+  <title>Binafsha Bakhramova | Personal Atlas</title>
+  <link rel="stylesheet" href="assets/app.css">
+  <script type="module" src="assets/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="wordmark" href="#home" aria-label="Binafsha Bakhramova, home">bina<span>.</span><span class="wordmark-descriptor">Personal atlas</span></a>
+      <nav aria-label="Main navigation">
+        <div class="section-links">
+          <a href="#projects">Projects</a>
+          <a href="#about">About</a>
+          <a href="#photos">Photos</a>
+          <a href="#contact">Contact</a>
+        </div>
+        <a class="header-resume" href="assets/resume.pdf" aria-label="Résumé (PDF)">Résumé <span class="diagonal-arrow" aria-hidden="true"></span></a>
+      </nav>
     </div>
-    <dialog
-      id="project-dialog"
-      class="project-dialog"
-      aria-label="Project details"
-    ></dialog>
-    <dialog
-      id="media-dialog"
-      class="media-dialog"
-      aria-label="Image viewer"
-    ></dialog>
-    <noscript
-      ><p class="noscript">
-        This portfolio uses JavaScript for its app views. You can
-        <a href="assets/resume/Binafsha_Bakhramova_Resume.pdf"
-          >download my résumé</a
-        >
-        or <a href="mailto:bakhramova.b@northeastern.edu">email me</a>.
-      </p></noscript
-    >
-  </body>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" id="home" aria-labelledby="name">
+      <div class="container hero-layout">
+        <div class="hero-copy">
+          <h1 id="name">Binafsha<br>Bakhramova<span>.</span></h1>
+          <p class="intro">I study business administration and political science at Northeastern. I use data to study congressional maps and air quality in Boston, and I build software for students.</p>
+          <div class="hero-actions">
+            <a class="button" href="assets/resume.pdf">View résumé <span class="sr-only"> (PDF)</span> <span class="diagonal-arrow" aria-hidden="true"></span></a>
+            <a class="text-link" href="mailto:bakhramova.b@northeastern.edu">bakhramova.b@northeastern.edu</a>
+          </div>
+          <div class="hero-location"><span>Boston / Brooklyn</span><a href="#projects">Open the plate index <span class="down-arrow" aria-hidden="true"></span></a></div>
+        </div>
+
+        <figure class="map-plate" aria-labelledby="map-title" aria-describedby="map-caption">
+          <div class="map-heading">
+            <div><span class="plate-number">Plate 00</span><h2 id="map-title">Redrawing districts</h2></div>
+            <p class="map-count">Maps drawn <output id="map-count" aria-live="off">1</output></p>
+          </div>
+          <div class="map-description">
+            <p id="map-caption">A fictional precinct grid. Every redraw keeps six connected districts of 36 precincts each.</p>
+            <button class="map-draw" type="button" hidden>Draw another map</button>
+          </div>
+          <div class="map-sheet">
+            <div class="map-columns" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span></div>
+            <div class="map-rows" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+            <div class="map-art">
+              <img src="assets/atlas/districts-still.svg" width="720" height="480" alt="Illustration of 216 square precincts grouped into six equally sized, connected districts." fetchpriority="high">
+              <canvas id="district-map" width="720" height="480" aria-hidden="true" hidden></canvas>
+            </div>
+            <div class="map-key" role="group" aria-label="Map legend">
+              <span><i class="key-line" aria-hidden="true"></i> District boundary</span>
+              <span><i class="key-cell" aria-hidden="true"></i> Precinct</span>
+              <span class="scale"><i aria-hidden="true"></i><span>6 precincts</span></span>
+            </div>
+          </div>
+          <figcaption class="map-caption">
+            <p class="map-instructions" hidden><span>Move across the grid</span><span>Tap the grid</span> to redraw.</p>
+            <a href="#gerrymander-detector">Research in Plate 01</a>
+            <span class="sr-only" role="status" id="map-status"></span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="container work" id="projects" aria-labelledby="work-title">
+      <div class="index-heading"><h2 id="work-title">Selected work</h2><span class="section-note">Atlas index / Plates 01–04</span></div>
+      <ul class="work-index">
+        <li><a href="#gerrymander-detector"><span class="index-number">01</span><div><h3>Gerrymander Detector</h3><p>Testing whether congressional maps are statistical outliers.</p></div><span class="index-place">Texas / North Carolina</span><span class="down-arrow" aria-hidden="true"></span></a></li>
+        <li><a href="#common-senses"><span class="index-number">02</span><div><h3>Common SENSES</h3><p>Auditing and mapping Boston’s air-quality readings.</p></div><span class="index-place">Boston, MA</span><span class="down-arrow" aria-hidden="true"></span></a></li>
+        <li><a href="#tbca"><span class="index-number">03</span><div><h3>EU Labor-Market Modeling</h3><p>Forecasting employment with a decade of European labor data.</p></div><span class="index-place">Leuven, Belgium</span><span class="down-arrow" aria-hidden="true"></span></a></li>
+        <li><a href="#husky-marketplace"><span class="index-number">04</span><div><h3>Husky Marketplace</h3><p>Building a student-verified resale platform for Northeastern.</p></div><span class="index-place">Northeastern University</span><span class="down-arrow" aria-hidden="true"></span></a></li>
+      </ul>
+
+      <article class="case-study" id="gerrymander-detector" aria-labelledby="gerrymander-title">
+        <div class="plate-register"><span class="plate-number">Plate 01</span><span>Texas / North Carolina</span><span>U.S. congressional districts</span></div>
+        <header class="case-meta">
+          <h3 id="gerrymander-title">Gerrymander Detector</h3>
+          <p>Independent researcher and PEAK Summit Fellow<br>August 2026 to present</p>
+          <p class="tools">Python, GerryChain, GeoPandas, NetworkX</p>
+          <a class="text-link" href="https://github.com/httpsbina/gerrymander-detector">Source code on GitHub</a>
+        </header>
+        <figure class="comparison" aria-labelledby="comparison-title">
+          <figcaption id="comparison-title">Democratic-majority districts</figcaption>
+          <p class="figure-note">Texas 2025 / modeled 2024 presidential votes</p>
+          <div class="chart">
+            <div class="chart-row enacted"><span>Enacted map</span><div class="chart-track"><span class="chart-bar" style="--value: 8"></span><strong>8</strong></div></div>
+            <div class="chart-row simulated"><span>Simulated average</span><div class="chart-track"><span class="chart-bar" style="--value: 12.86"></span><strong>12.86</strong></div></div>
+            <div class="chart-axis" aria-hidden="true"><span>0</span><span>4</span><span>8</span><span>12</span><span>16</span></div>
+          </div>
+          <p class="figure-note">556,000 retained simulation draws</p>
+        </figure>
+        <div class="case-body">
+          <p class="case-proof">The enacted 2025 Texas map produced eight Democratic-majority districts under modeled 2024 presidential votes. The average in my simulations was 12.86.</p>
+          <p>I built a Python pipeline to test how unusual an enacted congressional map is. With my advisor, Dr. Eric Gerber, I compared mid-decade redraws in Texas and North Carolina with simulated maps that follow the same population and contiguity rules.</p>
+          <h4>How I built it</h4>
+          <p>The pipeline uses Markov chain Monte Carlo to generate maps without partisan voting data, then scores those maps using election returns. I reconciled Census and election totals across more than 668,000 Texas Census blocks and 9,700 precincts. I used exact block assignments, checked for duplicates, and ran convergence diagnostics across independent chains.</p>
+          <h4>What the comparisons showed</h4>
+          <p>Only 76 of 556,000 Texas simulation draws produced eight districts or fewer. For North Carolina, the 2023 and 2025 plans each produced three Democratic-majority districts against a simulated average of 5.32 across 135,000 maps.</p>
+          <p>I received the PEAK Summit Fellowship for this research and am scheduled to present at Northeastern’s RISE Expo in spring 2027.</p>
+        </div>
+        <a class="plate-index-return" href="#projects">Back to the plate index</a>
+      </article>
+
+      <article class="case-study" id="common-senses" aria-labelledby="senses-title">
+        <div class="plate-register"><span class="plate-number">Plate 02</span><span>Boston, Massachusetts</span><span>42.36° N / 71.06° W</span></div>
+        <header class="case-meta">
+          <h3 id="senses-title">Common SENSES</h3>
+          <p class="case-proof">I audited 1.03 million fine particulate matter (PM2.5) readings from 24 sensors across Boston.</p>
+          <p>Research Assistant, Boston Area Research Initiative<br>January 2026 to present</p>
+          <p class="tools">Python, JavaScript, Leaflet</p>
+          <a class="text-link" href="assets/common-senses/live-map.html">Open the Blue Hill Avenue map</a>
+        </header>
+        <figure class="field-inset">
+          <img src="assets/photos/web/photo-08-garden-afternoon-880.webp"
+            srcset="assets/photos/web/photo-08-garden-afternoon-480.webp 480w, assets/photos/web/photo-08-garden-afternoon-880.webp 880w"
+            sizes="(max-width: 700px) 90vw, 34vw" width="1350" height="1800" alt="Two people sit by the Public Garden lagoon with its suspension bridge in the distance." loading="lazy" decoding="async">
+          <figcaption><span class="plate-number">Observation 08</span><span>Public Garden, Boston / Date unrecorded</span></figcaption>
+        </figure>
+        <div class="case-body">
+          <p>Common SENSES measures air quality, heat, and noise in partnership with the City of Boston’s Office of Emerging Technology.</p>
+          <h4>What I built</h4>
+          <p>I ran the audit in Python. In JavaScript and Leaflet, I built a sensor map and ranked the five highest- and lowest-reading locations for city partners. I’m taking over the team’s Report Builder, which turns sensor readings into reports.</p>
+          <h4>What the audit found</h4>
+          <p>I flagged 34 extreme readings and 13 particle-size mismatches. Across 716 sensor-days, citywide changes accounted for 85.3% of the variation in PM2.5 readings.</p>
+        </div>
+        <a class="plate-index-return" href="#projects">Back to the plate index</a>
+      </article>
+
+      <article class="case-study" id="tbca" aria-labelledby="tbca-title">
+        <div class="plate-register"><span class="plate-number">Plate 03</span><span>Leuven, Belgium</span><span>50.88° N / 4.70° E</span></div>
+        <header class="case-meta">
+          <h3 id="tbca-title">EU Labor-Market Modeling</h3>
+          <p>Data Science Researcher, TBCA<br>May to June 2026, Leuven, Belgium</p>
+          <p class="tools">Python, pandas, scikit-learn, Flask, MySQL</p>
+          <a class="text-link" href="https://github.com/httpsbina/26su-TBCA">Project repository</a>
+          <a class="text-link" href="https://httpsbina.github.io/26su-TBCA/bina/journal/">Research journal</a>
+        </header>
+        <div class="tbca-observations">
+          <p class="travel-context">Field photograph from the Dialogue trip</p>
+          <figure class="field-inset">
+            <img src="assets/photos/web/photo-04-late-sun-880.webp"
+              srcset="assets/photos/web/photo-04-late-sun-480.webp 480w, assets/photos/web/photo-04-late-sun-880.webp 880w"
+              sizes="(max-width: 700px) 90vw, 32vw" width="1349" height="1800" alt="Late light on a narrow street with timbered buildings and the spire of Strasbourg Cathedral." loading="lazy" decoding="async">
+            <figcaption><span class="plate-number">Observation 04</span><span>Strasbourg, France / Date unrecorded</span></figcaption>
+          </figure>
+          <p class="field-placeholder"><span>Leuven, Belgium</span><span>Photograph pending</span></p>
+        </div>
+        <div class="model-record">
+          <dl class="study-counts">
+            <div><dt>Countries</dt><dd>27</dd></div><div><dt>Sectors</dt><dd>8</dd></div>
+            <div><dt>Observations</dt><dd>2,354</dd></div>
+          </dl>
+          <p class="figure-note">Forecast validation / years</p>
+          <div class="time-scale" aria-hidden="true"><span></span><span></span></div>
+          <div class="time-band"><span>2012–2020 <b>Training</b></span><span>2021–2023 <b>Held-out test</b></span></div>
+        </div>
+        <div class="case-body">
+          <p class="case-proof">I built two employment forecasting models using data from 27 EU countries and eight sectors.</p>
+          <p>Our team built a dashboard for comparing forecasts by country and industry. I developed the forecasting and budget models and helped build the university recommender.</p>
+          <h4>How I built it</h4>
+          <p>I matched education and industry codes by hand to assemble 2,354 observations from 2012 to 2023. A near-perfect score showed that future data had leaked into model training. I rebuilt the test by training on 2012–2020 and holding out 2021–2023.</p>
+          <h4>What came out of it</h4>
+          <p>The Flask and MySQL dashboard let readers compare forecasts. The budget model combined employment trends with how many graduates each sector could absorb to flag funding gaps. For the recommender, I helped combine university datasets and replaced 418 live geocoding calls per request with precomputed coordinates.</p>
+        </div>
+        <a class="plate-index-return" href="#projects">Back to the plate index</a>
+      </article>
+
+      <article class="case-study" id="husky-marketplace" aria-labelledby="marketplace-title">
+        <div class="plate-register"><span class="plate-number">Plate 04</span><span>Northeastern University</span><span>Boston campus</span></div>
+        <header class="case-meta">
+          <h3 id="marketplace-title">Husky Marketplace</h3>
+          <p>Software Product Lab Member, Forge<br>September 2026 to present</p>
+          <p class="tools">Next.js, React, TypeScript, Supabase, PostgreSQL, Figma</p>
+          <a class="text-link" href="https://github.com/Forge-NU/HuskyMarketplace">Team repository</a>
+          <a class="text-link" href="https://www.figma.com/design/maLPrdzL4LrQCWIlZpBbME/Husky-Marketplace-%E2%80%94-Fresh-Visual-Direction?t=sJaEVa4KZsCz0nM1-0">Figma prototype</a>
+        </header>
+        <figure class="product-flow">
+          <figcaption>Marketplace architecture</figcaption>
+          <ol>
+            <li><span>01 / Interface</span><strong>Next.js</strong><p>Browse, list, save, and message</p></li>
+            <li><span>02 / API</span><strong>Product actions</strong><p>Verification, offers, and moving tasks</p></li>
+            <li><span>03 / Data</span><strong>Supabase</strong><p>Student accounts and database rules</p></li>
+          </ol>
+        </figure>
+        <div class="case-body">
+          <p class="case-proof">I designed the API and built the frontend for our team’s campus resale platform.</p>
+          <p>For Forge’s Software Product Lab, we designed the marketplace around move-out. Students could browse secondhand items and find moving help in the prototype.</p>
+          <h4>What I built</h4>
+          <p>I wrote the API design for student verification, listings, saved items, offers, messaging, and moving tasks. I prototyped the listing, saved-item, and moving-help flows in Figma, then built the Next.js and TypeScript frontend and integrated it with Supabase and PostgreSQL.</p>
+          <p>I worked on email verification and row-level database rules to restrict access to Northeastern accounts. I also took over posting and messaging work and set up pull request review rules for the team.</p>
+          <h4>What came out of it</h4>
+          <p>The project reached its second design review in November 2026. We used modeled sales and transaction-fee scenarios to scope a campus-only beta with verified sellers.</p>
+        </div>
+        <a class="plate-index-return" href="#projects">Back to the plate index</a>
+      </article>
+
+      <section class="other-work" aria-labelledby="other-title">
+        <h3 id="other-title">Other projects</h3>
+        <dl>
+          <div><dt>RiskScope</dt><dd>A team database project that combines small-business lending, economic, and bank data.</dd></div>
+          <div><dt>Optimizing Control</dt><dd>Benchmarked three controllers for the NYU-Finger robot in PyBullet at NYU Tandon.</dd></div>
+          <div><dt>Boston Urban Tree Canopy Equity</dt><dd>Wrote a policy memo comparing four ways to address differences in tree canopy across Boston neighborhoods.</dd></div>
+          <div><dt>eBay Auction Analysis</dt><dd>Studied opening bids and bidding activity across 136 completed Cartier watch auctions.</dd></div>
+          <div><dt>Personal Portfolio Website</dt><dd>Designed and built binaOS and this portfolio with HTML, CSS, and JavaScript for GitHub Pages. <a href="https://github.com/httpsbina/binabak">View repository</a></dd></div>
+        </dl>
+      </section>
+    </section>
+
+    <section class="about" id="about" aria-labelledby="about-title">
+      <div class="container about-layout">
+        <div class="about-copy">
+          <h2 id="about-title">About me</h2>
+          <p>I’m from Brooklyn and study at Northeastern’s D’Amore-McKim School of Business. I’m in the John Martinson Honors Program, with concentrations in Business Analytics and FinTech and a minor in Data Science.</p>
+          <p>On campus, I serve on the AI Advisory Board and mentor first-year students through the Alliance of Civically Engaged Students. Away from school, I take street and travel photos, collect vinyl, fold origami, and run in Boston Common.</p>
+        </div>
+
+        <dl class="about-facts">
+          <div><dt>Education</dt><dd>Northeastern University, B.S. Business Administration and Political Science, expected May 2029</dd></div>
+          <div><dt>Upcoming</dt><dd>Incoming intern, Capital One Analyst Early Internship Program, summer 2027</dd></div>
+          <div><dt>Recognition</dt><dd>PEAK Summit Fellowship and Amelia Peabody Scholarship</dd></div>
+          <div><dt>Languages</dt><dd>English and Russian</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="photo-gallery" id="photos" aria-labelledby="photos-title">
+      <div class="container">
+      <div class="gallery-heading">
+        <h2 id="photos-title">Field observations</h2>
+        <p>Street and travel photographs by Binafsha Bakhramova.</p>
+      </div>
+      <div class="gallery-grid">
+        <figure>
+          <a href="assets/photos/web/photo-11-campus-light-880.webp" aria-label="Open full photograph: Campus light">
+            <img src="assets/photos/web/photo-11-campus-light-480.webp" srcset="assets/photos/web/photo-11-campus-light-480.webp 480w, assets/photos/web/photo-11-campus-light-880.webp 880w"
+              sizes="(max-width: 540px) calc((100vw - 48px) / 2), (max-width: 1260px) 30vw, 383px" loading="lazy" decoding="async" width="1206" height="1474" alt="Trees and a brick campus building in warm evening light.">
+            <span class="gallery-caption"><span class="observation-no">11</span><span><span class="gallery-name">Campus light</span><span class="observation-data">Place unrecorded / Date unrecorded</span></span></span>
+          </a>
+        </figure>
+        <figure>
+          <a href="assets/photos/web/photo-13-riverside-train-880.webp" aria-label="Open full photograph: Riverside train">
+            <img src="assets/photos/web/photo-13-riverside-train-480.webp" srcset="assets/photos/web/photo-13-riverside-train-480.webp 480w, assets/photos/web/photo-13-riverside-train-880.webp 880w"
+              sizes="(max-width: 540px) calc((100vw - 48px) / 2), (max-width: 1260px) 30vw, 383px" loading="lazy" decoding="async" width="1206" height="1573" alt="A green Riverside train approaching on curving tracks through trees.">
+            <span class="gallery-caption"><span class="observation-no">13</span><span><span class="gallery-name">Riverside train</span><span class="observation-data">Greater Boston / Date unrecorded</span></span></span>
+          </a>
+        </figure>
+        <figure>
+          <a href="assets/photos/web/photo-04-late-sun-880.webp" aria-label="Open full photograph: Late sun">
+            <img src="assets/photos/web/photo-04-late-sun-480.webp" srcset="assets/photos/web/photo-04-late-sun-480.webp 480w, assets/photos/web/photo-04-late-sun-880.webp 880w"
+              sizes="(max-width: 540px) calc((100vw - 48px) / 2), (max-width: 1260px) 30vw, 383px" loading="lazy" decoding="async" width="1349" height="1800" alt="A historic street in late-day light, with a cathedral tower in the distance.">
+            <span class="gallery-caption"><span class="observation-no">04</span><span><span class="gallery-name">Late sun</span><span class="observation-data">Strasbourg, France / Date unrecorded</span></span></span>
+          </a>
+        </figure>
+        <figure>
+          <a href="assets/photos/web/photo-01-side-street-880.webp" aria-label="Open full photograph: Side street">
+            <img src="assets/photos/web/photo-01-side-street-480.webp" srcset="assets/photos/web/photo-01-side-street-480.webp 480w, assets/photos/web/photo-01-side-street-880.webp 880w"
+              sizes="(max-width: 540px) calc((100vw - 48px) / 2), (max-width: 1260px) 30vw, 383px" loading="lazy" decoding="async" width="1349" height="1800" alt="Pedestrians on a narrow cobblestone street lined with old buildings and pub signs.">
+            <span class="gallery-caption"><span class="observation-no">01</span><span><span class="gallery-name">Side street</span><span class="observation-data">Place unrecorded / Date unrecorded</span></span></span>
+          </a>
+        </figure>
+        <figure>
+          <a href="assets/photos/web/photo-02-through-the-branches-880.webp" aria-label="Open full photograph: Through the branches">
+            <img src="assets/photos/web/photo-02-through-the-branches-480.webp" srcset="assets/photos/web/photo-02-through-the-branches-480.webp 480w, assets/photos/web/photo-02-through-the-branches-880.webp 880w"
+              sizes="(max-width: 540px) calc((100vw - 48px) / 2), (max-width: 1260px) 30vw, 383px" loading="lazy" decoding="async" width="1349" height="1800" alt="An ornate pale tower seen through leafy branches between city buildings.">
+            <span class="gallery-caption"><span class="observation-no">02</span><span><span class="gallery-name">Through the branches</span><span class="observation-data">Place unrecorded / Date unrecorded</span></span></span>
+          </a>
+        </figure>
+        <figure>
+          <a href="assets/photos/web/photo-07-city-through-leaves-880.webp" aria-label="Open full photograph: City through leaves">
+            <img src="assets/photos/web/photo-07-city-through-leaves-480.webp" srcset="assets/photos/web/photo-07-city-through-leaves-480.webp 480w, assets/photos/web/photo-07-city-through-leaves-880.webp 880w"
+              sizes="(max-width: 540px) calc((100vw - 48px) / 2), (max-width: 1260px) 30vw, 383px" loading="lazy" decoding="async" width="1349" height="1800" alt="A city skyline framed by leafy branches and a garden foreground.">
+            <span class="gallery-caption"><span class="observation-no">07</span><span><span class="gallery-name">City through leaves</span><span class="observation-data">Place unrecorded / Date unrecorded</span></span></span>
+          </a>
+        </figure>
+        <figure>
+          <a href="assets/photos/web/photo-03-canal-shade-880.webp" aria-label="Open full photograph: Canal shade">
+            <img src="assets/photos/web/photo-03-canal-shade-480.webp" srcset="assets/photos/web/photo-03-canal-shade-480.webp 480w, assets/photos/web/photo-03-canal-shade-880.webp 880w"
+              sizes="(max-width: 540px) calc((100vw - 48px) / 2), (max-width: 1260px) 30vw, 383px" loading="lazy" decoding="async" width="1349" height="1800" alt="A white swan in the shade beside a canal and a sunlit brick building.">
+            <span class="gallery-caption"><span class="observation-no">03</span><span><span class="gallery-name">Canal shade</span><span class="observation-data">Place unrecorded / Date unrecorded</span></span></span>
+          </a>
+        </figure>
+        <figure>
+          <a href="assets/photos/web/photo-08-garden-afternoon-880.webp" aria-label="Open full photograph: Garden afternoon">
+            <img src="assets/photos/web/photo-08-garden-afternoon-480.webp" srcset="assets/photos/web/photo-08-garden-afternoon-480.webp 480w, assets/photos/web/photo-08-garden-afternoon-880.webp 880w"
+              sizes="(max-width: 540px) calc((100vw - 48px) / 2), (max-width: 1260px) 30vw, 383px" loading="lazy" decoding="async" width="1350" height="1800" alt="People sitting beside a pond and footbridge in a leafy city garden.">
+            <span class="gallery-caption"><span class="observation-no">08</span><span><span class="gallery-name">Garden afternoon</span><span class="observation-data">Public Garden, Boston / Date unrecorded</span></span></span>
+          </a>
+        </figure>
+        <figure>
+          <a href="assets/photos/web/photo-10-garden-cafe-880.webp" aria-label="Open full photograph: Garden café">
+            <img src="assets/photos/web/photo-10-garden-cafe-480.webp" srcset="assets/photos/web/photo-10-garden-cafe-480.webp 480w, assets/photos/web/photo-10-garden-cafe-880.webp 880w"
+              sizes="(max-width: 540px) calc((100vw - 48px) / 2), (max-width: 1260px) 30vw, 383px" loading="lazy" decoding="async" width="1349" height="1800" alt="A sunlit garden cafe with wooden benches, tables, flowers, and people.">
+            <span class="gallery-caption"><span class="observation-no">10</span><span><span class="gallery-name">Garden café</span><span class="observation-data">Place unrecorded / Date unrecorded</span></span></span>
+          </a>
+        </figure>
+        <figure>
+          <a href="assets/photos/web/photo-05-after-rain-880.webp" aria-label="Open full photograph: After the rain">
+            <img src="assets/photos/web/photo-05-after-rain-480.webp" srcset="assets/photos/web/photo-05-after-rain-480.webp 480w, assets/photos/web/photo-05-after-rain-880.webp 880w"
+              sizes="(max-width: 540px) calc((100vw - 48px) / 2), (max-width: 1260px) 30vw, 383px" loading="lazy" decoding="async" width="1350" height="1800" alt="A green-roofed stone tower rising above dense trees under an overcast sky.">
+            <span class="gallery-caption"><span class="observation-no">05</span><span><span class="gallery-name">After the rain</span><span class="observation-data">Place unrecorded / Date unrecorded</span></span></span>
+          </a>
+        </figure>
+        <figure>
+          <a href="assets/photos/web/photo-06-harbor-dusk-880.webp" aria-label="Open full photograph: Harbor dusk">
+            <img src="assets/photos/web/photo-06-harbor-dusk-480.webp" srcset="assets/photos/web/photo-06-harbor-dusk-480.webp 480w, assets/photos/web/photo-06-harbor-dusk-880.webp 880w"
+              sizes="(max-width: 540px) calc((100vw - 48px) / 2), (max-width: 1260px) 30vw, 383px" loading="lazy" decoding="async" width="1349" height="1800" alt="Tall ship masts and a waterfront structure at dusk.">
+            <span class="gallery-caption"><span class="observation-no">06</span><span><span class="gallery-name">Harbor dusk</span><span class="observation-data">Place unrecorded / Date unrecorded</span></span></span>
+          </a>
+        </figure>
+        <figure>
+          <a href="assets/photos/web/photo-12-bouquet-880.webp" aria-label="Open full photograph: Bouquet">
+            <img src="assets/photos/web/photo-12-bouquet-480.webp" srcset="assets/photos/web/photo-12-bouquet-480.webp 480w, assets/photos/web/photo-12-bouquet-880.webp 880w"
+              sizes="(max-width: 540px) calc((100vw - 48px) / 2), (max-width: 1260px) 30vw, 383px" loading="lazy" decoding="async" width="1206" height="1570" alt="Pink lilies and mixed flowers wrapped in brown paper.">
+            <span class="gallery-caption"><span class="observation-no">12</span><span><span class="gallery-name">Bouquet</span><span class="observation-data">Place unrecorded / Date unrecorded</span></span></span>
+          </a>
+        </figure>
+        <figure>
+          <a href="assets/photos/web/photo-14-rocky-shore-880.webp" aria-label="Open full photograph: Rocky shore">
+            <img src="assets/photos/web/photo-14-rocky-shore-480.webp" srcset="assets/photos/web/photo-14-rocky-shore-480.webp 480w, assets/photos/web/photo-14-rocky-shore-880.webp 880w"
+              sizes="(max-width: 540px) calc((100vw - 48px) / 2), (max-width: 1260px) 30vw, 383px" loading="lazy" decoding="async" width="1206" height="878" alt="A boat passing a rocky shoreline beside the blue ocean.">
+            <span class="gallery-caption"><span class="observation-no">14</span><span><span class="gallery-name">Rocky shore</span><span class="observation-data">Place unrecorded / Date unrecorded</span></span></span>
+          </a>
+        </figure>
+        <figure>
+          <a href="assets/photos/web/photo-15-coastal-overlook-880.webp" aria-label="Open full photograph: Coastal overlook">
+            <img src="assets/photos/web/photo-15-coastal-overlook-480.webp" srcset="assets/photos/web/photo-15-coastal-overlook-480.webp 480w, assets/photos/web/photo-15-coastal-overlook-880.webp 880w"
+              sizes="(max-width: 540px) calc((100vw - 48px) / 2), (max-width: 1260px) 30vw, 383px" loading="lazy" decoding="async" width="1206" height="1431" alt="Weathered viewing lights above coastal rocks, with a boat on the water.">
+            <span class="gallery-caption"><span class="observation-no">15</span><span><span class="gallery-name">Coastal overlook</span><span class="observation-data">Place unrecorded / Date unrecorded</span></span></span>
+          </a>
+        </figure>
+        <figure>
+          <a href="assets/photos/web/photo-16-lighthouse-880.webp" aria-label="Open full photograph: Lighthouse">
+            <img src="assets/photos/web/photo-16-lighthouse-480.webp" srcset="assets/photos/web/photo-16-lighthouse-480.webp 480w, assets/photos/web/photo-16-lighthouse-880.webp 880w"
+              sizes="(max-width: 540px) calc((100vw - 48px) / 2), (max-width: 1260px) 30vw, 383px" loading="lazy" decoding="async" width="3455" height="4607" alt="A white lighthouse and red-roofed buildings beside the ocean beneath a blue sky.">
+            <span class="gallery-caption"><span class="observation-no">16</span><span><span class="gallery-name">Lighthouse</span><span class="observation-data">Atlantic coast / <time datetime="2026-10-24">24 October 2026</time></span></span></span>
+          </a>
+        </figure>
+      </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="contact" id="contact" aria-labelledby="contact-title">
+    <div class="container">
+      <div class="contact-layout">
+        <div>
+          <h2 id="contact-title">Contact</h2>
+          <a class="contact-email" href="mailto:bakhramova.b@northeastern.edu">bakhramova.b@northeastern.edu</a>
+        </div>
+        <div class="contact-links">
+          <a href="https://www.linkedin.com/in/binafsha-bakhramova/">LinkedIn</a>
+          <a href="https://github.com/httpsbina">GitHub</a>
+          <a href="assets/resume.pdf">View résumé (PDF)</a>
+          <a href="assets/resume.pdf" download="Binafsha-Bakhramova-Resume.pdf">Download résumé</a>
+        </div>
+      </div>
+
+      <dl class="colophon">
+        <div><dt>Atlas</dt><dd>binaOS / Personal atlas</dd></div>
+        <div><dt>Author</dt><dd>Binafsha Bakhramova</dd></div>
+        <div><dt>Places</dt><dd>Boston / Brooklyn</dd></div>
+        <div><dt>Index</dt><dd><a href="#home">Back to top</a></dd></div>
+      </dl>
+    </div>
+  </footer>
+</body>
 </html>

@@ -1,23 +1,14 @@
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
 
-const root = resolve(import.meta.dirname, '..');
-const read = path => readFile(resolve(root, path), 'utf8');
-const version = source => createHash('sha256').update(source).digest('hex').slice(0, 10);
-const pattern = path => new RegExp(path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:\\?v=[a-zA-Z0-9-]+)?', 'g');
-async function save(path, next) {
-  if (await read(path) !== next) await writeFile(resolve(root, path), next);
-}
-
-let script = await read('assets/app.js');
-for (const path of ['assets/ui/icons.json', 'assets/content/portfolio.json', 'assets/photos/library.json']) {
-  script = script.replace(pattern(path), `${path}?v=${version(await read(path))}`);
-}
-await save('assets/app.js', script);
-let html = await read('index.html');
+const pathInRepo = path => new URL(path, new URL('../', import.meta.url));
+const index = pathInRepo('index.html');
+const html = await readFile(index, 'utf8');
+let stamped = html;
 for (const path of ['assets/app.css', 'assets/app.js']) {
-  html = html.replace(pattern(path), `${path}?v=${version(await read(path))}`);
+  const version = createHash('sha256').update(await readFile(pathInRepo(path))).digest('hex').slice(0, 10);
+  const href = new RegExp(`${path.replace('.', '\\\\.')}([?]v=[a-z0-9-]+)?`, 'g');
+  stamped = stamped.replace(href, `${path}?v=${version}`);
 }
-await save('index.html', html);
+if (stamped !== html) await writeFile(index, stamped);
 console.log('Updated content-based asset versions.');

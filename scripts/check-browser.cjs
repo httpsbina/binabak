@@ -1,155 +1,148 @@
-// Optional browser regression checks. The site itself has no runtime dependencies.
+// Optional Chromium browser checks. The website itself has no runtime dependencies.
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const base = process.env.PREVIEW_URL || 'http://127.0.0.1:4173/';
-const artifacts = process.env.REVIEW_ARTIFACTS || path.join(os.tmpdir(), 'portfolio-cleanup-review');
-const views = { home: '.hero', calendar: '.calendar-shell', resume: '.notes-shell', about: '.health-shell', mail: '.mail-shell', photos: '.photos-shell' };
-const content = { home: '.identity-card', calendar: '.calendar-content', resume: '.note-reader', about: '.health-columns', mail: '.mail-reader', photos: '.photo-library' };
-const sizes = [[1440,1000],[1440,900],[1440,800],[1280,900],[1280,800],[1100,800],[1024,768],[951,740],[950,768],[820,1180],[768,1024],[390,844],[320,740],[1683,3476]];
-const notes = ['overview','research','product','leadership','education','skills'];
-const projects = ['common-senses','tbca','peak','aces','advisory','forge','accounting','statistics','coursework','research'];
-const report = { layouts: 0, detailedViews: 0, photographs: 0, motionViews: 0, checks: [], errors: [] };
-fs.mkdirSync(artifacts, { recursive: true });
+const url = process.env.PREVIEW_URL || 'http://127.0.0.1:4173/';
+const artifacts = process.env.REVIEW_ARTIFACTS || path.join(os.tmpdir(), 'binabak-browser-review');
+const viewports = [
+  { width: 1440, height: 1000, label: 'desktop' },
+  { width: 1024, height: 768, label: 'laptop' },
+  { width: 820, height: 1180, label: 'tablet' },
+  { width: 768, height: 1024, label: 'small-tablet' },
+  { width: 390, height: 844, label: 'phone' },
+  { width: 320, height: 740, label: 'small-phone' },
+];
+const projects = ['gerrymander-detector', 'common-senses', 'tbca', 'husky-marketplace'];
+
+async function openPortfolio(page, errors) {
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('response', response => {
+    if (response.url().startsWith(url) && response.status() >= 400) {
+      errors.push(`${response.status()} ${response.url()}`);
+    }
+  });
+  await page.goto(url);
+  await page.evaluate(() => document.fonts.ready);
+  await page.locator('.map-art img').evaluate(photo => photo.decode());
+}
+
+async function assertLayout(page, width, height) {
+  const layout = await page.evaluate(() => {
+    const name = document.querySelector('h1');
+    const text = document.createRange();
+    text.selectNodeContents(name);
+    return {
+      contentWidth: document.documentElement.scrollWidth,
+      nameRight: text.getBoundingClientRect().right,
+      nameBlockRight: name.getBoundingClientRect().right,
+      actionsBottom: document.querySelector('.hero-actions').getBoundingClientRect().bottom,
+    };
+  });
+  assert(layout.contentWidth <= width, `Page overflows horizontally at ${width}px`);
+  assert(layout.nameRight <= layout.nameBlockRight + 2, `Name overflows its column at ${width}px`);
+  assert(layout.actionsBottom <= height, `Résumé or email hidden below fold at ${width}px`);
+}
 
 (async () => {
-  const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_EXECUTABLE ? { executablePath: process.env.CHROMIUM_EXECUTABLE } : {}) });
-  const page = await browser.newPage();
-  let sequence = 0;
-  page.on('pageerror', error => report.errors.push(error.message));
-  page.on('response', response => {
-    if (response.url().startsWith(base) && response.status() >= 400) report.errors.push(`${response.status()} ${response.url()}`);
-  });
-  async function settled(selector) {
-    await page.locator(selector).waitFor();
-    await page.locator(selector).evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))));
-  }
-  async function visit(route) {
-    const url = new URL(base), [app, section] = route.split('/');
-    url.searchParams.set('review', String(++sequence)); url.hash = route;
-    await page.goto(url.href);
-    await page.locator(views[app]).waitFor();
-    if (app === 'resume' && section) await page.locator(`[data-note="${section}"][aria-current="page"]`).waitFor();
-    if (app === 'mail' && section) await page.locator(`[data-email="${section}"][aria-current="page"]`).waitFor();
-    if (app === 'photos') await page.locator(`.photos-sidebar [href="#${route}"][aria-current="page"]`).waitFor();
-    await page.evaluate(() => document.fonts.ready);
-    await settled(content[app]);
-  }
-  async function noHorizontalClipping(selector, label) {
-    const result = await page.locator(selector).evaluate(element => ({ width: element.clientWidth, content: element.scrollWidth }));
-    assert(result.content <= result.width + 2, `${label}: horizontal clipping ${JSON.stringify(result)}`);
-  }
-  async function fittedImage() {
-    await page.locator('#media-dialog img').evaluate(image => image.decode());
-    const fit = await page.locator('.media-stage').evaluate(stage => {
-      const image = stage.querySelector('img').getBoundingClientRect(), area = stage.getBoundingClientRect();
-      return image.left >= area.left - 1 && image.right <= area.right + 1 && image.top >= area.top - 1 && image.bottom <= area.bottom + 1;
-    });
-    assert(fit, 'Image must open fully fitted before zoom');
-    await noHorizontalClipping('.media-toolbar', 'Image controls');
-  }
+  const options = process.env.CHROMIUM_EXECUTABLE ? { executablePath: process.env.CHROMIUM_EXECUTABLE } : {};
+  const browser = await chromium.launch(options);
+  const errors = [];
+  fs.mkdirSync(artifacts, { recursive: true });
   try {
-    for (const [width, height] of sizes) {
-      await page.setViewportSize({ width, height });
-      for (const app of Object.keys(views)) {
-        await visit(app === 'resume' ? 'resume/research' : app);
-        const problems = await page.evaluate(() => {
-          const failures = [];
-          if (document.documentElement.scrollWidth > innerWidth) failures.push('Page has horizontal overflow');
-          for (const element of document.querySelectorAll('.native-toolbar,.calendar-event,.resume-section,.health-row,.message-body,.message-meta,.signature,.hero h1,.project-scrap')) {
-            const rectangle = element.getBoundingClientRect();
-            if (!rectangle.width || getComputedStyle(element).visibility === 'hidden') continue;
-            if (element.scrollWidth > element.clientWidth + 2) failures.push(`Text overflow: ${element.className || element.tagName}`);
-            if (element.matches('.calendar-event') && element.scrollHeight > element.clientHeight + 2) failures.push(`Calendar copy clipped: ${element.textContent.slice(0, 50)}`);
-          }
-          return failures;
-        });
-        assert.deepEqual(problems, [], `${width} × ${height}, ${app}`);
-        if (app === 'home') {
-          const papers = await page.locator('.project-scrap').evaluateAll(elements => {
-            const [a,b] = elements.map(element => element.getBoundingClientRect());
-            return Math.min(a.right,b.right) > Math.max(a.left,b.left) && Math.min(a.bottom,b.bottom) > Math.max(a.top,b.top);
-          });
-          assert(!papers, `Home paper notes overlap at ${width}`);
-        }
-        if (app === 'mail' && width > 800) assert(await page.locator('.mail-messages').evaluate(element => element.scrollHeight <= element.clientHeight + 2), `All nine inbox rows should fit at ${width}`);
-        if (app === 'photos' && width > 800) assert(await page.locator('.photo-scroll').evaluate(element => element.scrollHeight <= element.clientHeight + 2), `All 16 photo thumbnails should fit at ${width}`);
-        if ((width === 1440 && height === 900) || width === 390) {
-          await page.locator('img').evaluateAll(images => Promise.all(images.filter(image => { const r = image.getBoundingClientRect(); return r.width && r.top < innerHeight && r.bottom > 0; }).map(image => image.decode().catch(() => {}))));
-          await page.screenshot({ path: path.join(artifacts, `${width}-${app}.png`), fullPage: true });
-        }
-        report.layouts++;
+    for (const { width, height, label } of viewports) {
+      const page = await browser.newPage({ viewport: { width, height } });
+      await openPortfolio(page, errors);
+      await assertLayout(page, width, height);
+      await page.screenshot({ path: path.join(artifacts, `${label}.png`) });
+      await page.getByRole('navigation').getByRole('link', { name: 'Projects' }).click();
+
+      for (const id of projects) {
+        await page.locator(`.work-index a[href="#${id}"]`).click();
+        const target = await page.locator(`#${id}`).boundingBox();
+        const header = await page.locator('.site-header').boundingBox();
+        assert(target.y >= header.height - 1, `Sticky header covers ${id}`);
+        await page.goBack();
       }
-      console.log(`PASS six layouts at ${width} × ${height}`);
+
+      await page.getByRole('navigation').getByRole('link', { name: 'Photos' }).click();
+      const photos = page.locator('.gallery-grid img');
+      for (const photo of await photos.all()) {
+        await photo.scrollIntoViewIfNeeded();
+        await photo.evaluate(image => image.decode());
+        const box = await photo.boundingBox();
+        const aspectRatio = await photo.evaluate(image => image.naturalHeight / image.naturalWidth);
+        assert(Math.abs(box.height - box.width * aspectRatio) < 2, `Gallery image is distorted at ${width}px`);
+      }
+      assert.equal(await photos.count(), 15);
+      await page.getByRole('navigation').getByRole('link', { name: 'Contact' }).click();
+      const [download] = await Promise.all([
+        page.waitForEvent('download'),
+        page.getByRole('link', { name: 'Download résumé' }).click(),
+      ]);
+      assert.equal(download.suggestedFilename(), 'Binafsha-Bakhramova-Resume.pdf');
+      await page.close();
     }
-    for (const [width,height] of [[1440,900],[1024,768],[390,844],[320,740]]) {
-      await page.setViewportSize({ width,height });
-      for (const key of notes) { await visit(`resume/${key}`); await noHorizontalClipping('.note-reader', `Note ${key}`); report.detailedViews++; }
-      for (let index = 0; index < 9; index++) {
-        await visit(`mail/${index}`); await noHorizontalClipping('.mail-reader', `Email ${index}`);
-        assert.equal(new URL(await page.locator('.message-reply').getAttribute('href')).searchParams.get('subject'), await page.locator('.mail-reader h2').innerText()); report.detailedViews++;
-      }
-      for (const key of projects) {
-        await visit(`calendar/${key}`); await page.locator('#project-dialog[open]').waitFor();
-        await noHorizontalClipping('.paper-note', `Project ${key}`);
-        await page.locator('#project-dialog').evaluate(element => element.scrollTop = element.scrollHeight / 2);
-        const close = await page.locator('.project-close').boundingBox(), dialog = await page.locator('#project-dialog').boundingBox();
-        assert(close.y >= dialog.y && close.y + close.height <= dialog.y + dialog.height, 'Close must stay available while reading a project');
-        await page.locator('.project-close').click(); report.detailedViews++;
-      }
-      for (const album of ['photos','photos/albums','photos/coast','photos/city-walks','photos/small-moments']) { await visit(album); await noHorizontalClipping('.photo-library', album); report.detailedViews++; }
-      for (const route of ['mail/1','mail/3','photos']) {
-        await visit(route); await page.locator(route === 'photos' ? '.photo-tile' : '.message-attachment').first().click(); await fittedImage();
-        await page.getByRole('button', {name:'Zoom in',exact:true}).click(); await page.getByRole('button',{name:'Fit',exact:true}).click(); await fittedImage(); await page.keyboard.press('Escape');
-      }
+
+    for (const width of [390, 320]) {
+      const enlarged = await browser.newPage({ viewport: { width, height: 844 } });
+      await openPortfolio(enlarged, errors);
+      await enlarged.evaluate(() => document.documentElement.style.fontSize = '200%');
+      assert.equal(await enlarged.locator('html').evaluate(html => html.scrollWidth), width);
+      await enlarged.close();
     }
-    for (const [width,height] of [[1440,900],[390,844]]) {
-      await page.setViewportSize({width,height});
-      await visit('mail'); await page.getByRole('searchbox',{name:'Search messages'}).fill('Jayden');
-      assert.equal(await page.locator('.mail-item:visible').count(),1);
-      await page.locator('.mail-item:visible').click(); await page.locator('.mail-reader h2').filter({hasText:'PR review'}).waitFor();
-      assert.equal(await page.getByRole('searchbox',{name:'Search messages'}).inputValue(),'Jayden');
-      assert.equal(await page.locator('.mail-item:visible').count(),1);
-      await page.getByRole('searchbox',{name:'Search messages'}).fill('no-result-xyz'); assert(await page.locator('.mail-empty').isVisible()); assert(!(await page.locator('.mail-reader').isVisible()));
-      await page.getByRole('searchbox',{name:'Search messages'}).fill(''); assert.equal(await page.locator('.mail-item:visible').count(),9);
-      assert.equal(new URL(await page.getByRole('link',{name:'Compose an email'}).getAttribute('href')).searchParams.get('subject'),'Hi Bina!');
-      await visit('resume'); await page.getByRole('button',{name:'Search résumé',exact:true}).click(); await page.getByRole('searchbox',{name:'Search résumé'}).fill('data quality');
-      await page.locator('[data-note="skills"]:visible').click(); await page.locator('[data-note="skills"][aria-current="page"]').waitFor();
-      assert.equal(await page.getByRole('searchbox',{name:'Search résumé'}).inputValue(),'data quality');
-      await page.getByRole('searchbox',{name:'Search résumé'}).fill('no-result-xyz'); assert(await page.locator('.notes-empty').isVisible());
-      await page.getByRole('button',{name:'Search résumé',exact:true}).click(); assert.equal(await page.locator('.note-item:visible').count(),6);
-      const download = await Promise.all([page.waitForEvent('download'),page.getByRole('link',{name:'Download PDF'}).click()]); assert.match(download[0].suggestedFilename(),/Resume.pdf$/);
-      await visit('photos'); await page.locator('.photo-tile').first().click();
-      for(let i=0;i<16;i++){ await fittedImage(); report.photographs++; await page.getByRole('button',{name:'Next image',exact:true}).click(); } await page.keyboard.press('Escape');
-      await visit('about'); const board = await page.locator('.sudoku-grid').elementHandle();
-      await page.getByRole('button',{name:'Hint',exact:true}).click(); const scroll = await page.evaluate(()=>scrollY);
-      for(let i=0;i<7;i++) await page.getByRole('button',{name:'Hint',exact:true}).click(); assert.equal(await page.locator('.sudoku-status').innerText(),'Puzzle complete.');
-      assert.equal(await page.locator('dialog[open]').count(),0); assert.equal(await page.evaluate(()=>scrollY),scroll);
-      await page.getByRole('button',{name:'Reset',exact:true}).click(); assert(await board.evaluate(element=>element.isConnected));
-      await page.locator('.skip-link').focus(); await page.keyboard.press('Enter'); assert.equal(await page.evaluate(()=>document.activeElement.id),'main-content');
-      await page.mouse.move(0,0);
-      for(const [app,selector] of Object.entries(content)) {
-        await page.locator(`#dock a[href="#${app}"]`).click(); await page.locator(selector).waitFor();
-        const frames = await page.locator(selector).evaluate(element=>element.getAnimations().filter(animation=>animation.animationName==='content-settle').map(animation=>animation.effect.getKeyframes()));
-        assert(frames.length, `Missing entrance on ${app}`); assert.equal(frames[0][0].translate,'0px 6px'); assert(frames[0].every(frame=>!('opacity' in frame)&&!('scale' in frame)&&!('transform' in frame)));
-        await settled(selector); report.motionViews++;
-      }
-      await page.emulateMedia({reducedMotion:'reduce'});
-      for(const [app,selector] of Object.entries(content)){await page.locator(`#dock a[href="#${app}"]`).click();await page.locator(selector).waitFor();assert.equal(await page.locator(selector).evaluate(element=>element.getAnimations().length),0);}
-      await page.emulateMedia({reducedMotion:'no-preference'});
-    }
-    report.checks.push('All layouts, detailed readers, sticky dialog close controls, preserved search results, no-result states, PDF download, contextual replies, all full-size photos, fitted map/plot views, Sudoku and reduced-motion behavior passed.');
-    assert.deepEqual(report.errors,[]);
-    fs.writeFileSync(path.join(artifacts,'results.json'),JSON.stringify(report,null,2));
-    console.log(`PASS ${report.layouts} layouts, ${report.detailedViews} detailed views, ${report.photographs} photo fits and ${report.motionViews} shared page entrances.`);
-    console.log(`Artifacts: ${artifacts}`);
-  } catch (error) {
-    report.failure = String(error); report.url = page.url();
-    fs.writeFileSync(path.join(artifacts,'results.json'),JSON.stringify(report,null,2));
-    await page.screenshot({path:path.join(artifacts,'failure.png'),fullPage:true});
-    throw error;
-  } finally { await browser.close(); }
-})().catch(error=>{ console.error(error.message); process.exitCode=1; });
+
+    const keyboard = await browser.newPage({ reducedMotion: 'reduce' });
+    await openPortfolio(keyboard, errors);
+    await keyboard.keyboard.press('Tab');
+    assert.equal(await keyboard.locator(':focus').textContent(), 'Skip to content');
+    await keyboard.keyboard.press('Enter');
+    assert.equal(await keyboard.locator(':focus').getAttribute('id'), 'main');
+    assert.equal(await keyboard.locator('#district-map').isHidden(), true);
+    assert.equal(await keyboard.locator('#map-count').textContent(), '1');
+    assert.equal(await keyboard.getByRole('button', { name: 'Draw another map' }).count(), 0);
+    await keyboard.locator('#photos').evaluate(section => section.scrollIntoView());
+    await keyboard.waitForFunction(() => document.querySelector('a[href="#photos"][aria-current="location"]'));
+    await keyboard.locator('.gallery-grid a').first().focus();
+    await keyboard.keyboard.press('Enter');
+    await keyboard.waitForURL('**/*campus-light-880.webp');
+    await keyboard.goBack();
+    await keyboard.waitForFunction(() => document.activeElement === document.querySelector('.gallery-grid a'));
+    await keyboard.goto(new URL('#resume/product', url).href);
+    await keyboard.waitForURL('**/#husky-marketplace');
+
+    const interactive = await browser.newPage();
+    await openPortfolio(interactive, errors);
+    const draw = interactive.getByRole('button', { name: 'Draw another map' });
+    const map = interactive.locator('#district-map');
+    assert.equal(await map.isVisible(), true);
+    const before = await map.evaluate(canvas => canvas.toDataURL());
+    await draw.focus();
+    await interactive.keyboard.press('Enter');
+    await interactive.waitForFunction(() => Number(document.getElementById('map-count').value) > 1);
+    assert.notEqual(await map.evaluate(canvas => canvas.toDataURL()), before);
+    const bounds = await map.boundingBox();
+    await interactive.mouse.move(bounds.x + 50, bounds.y + 50);
+    await interactive.waitForFunction(() => Number(document.getElementById('map-count').value) > 2);
+    await interactive.close();
+
+    const staticPage = await browser.newPage({ javaScriptEnabled: false });
+    await openPortfolio(staticPage, errors);
+    assert.equal(await staticPage.locator('.case-study').count(), 4);
+    assert.equal(await staticPage.getByRole('button', { name: 'Draw another map' }).count(), 0);
+    assert.equal(await staticPage.locator('.hero-actions').getByRole('link', { name: 'View résumé (PDF)', exact: true }).getAttribute('href'), 'assets/resume.pdf');
+    const response = await staticPage.request.get(new URL('assets/resume.pdf', url).href);
+    assert.equal(response.status(), 200);
+    assert.match(response.headers()['content-type'], /application\/pdf/);
+    assert.deepEqual(errors, []);
+    console.log(`Passed layout, navigation, photos and downloads at ${viewports.length} widths. Keyboard, reduced motion and no-JavaScript checks passed.`);
+    console.log(`Screenshots: ${artifacts}`);
+  } finally {
+    await browser.close();
+  }
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
