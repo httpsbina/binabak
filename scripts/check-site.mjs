@@ -40,6 +40,9 @@ for (const [path, content] of sitePages) {
 }
 const districtPage = sitePages.get('projects/gerrymander-detector/index.html');
 assert.match(districtPage, /id="vote-map"/);
+const marksIn = content => [...content.matchAll(/<(?:circle|rect) [^>]+ data-group="[OT]"[^>]*\/>/g)]
+  .map(match => match[0].replace(/ data-(?:row|col)="\d+"/g, ''));
+assert.deepEqual(marksIn(html), marksIn(districtPage), 'The preview must use the same voter positions as the case study');
 assert.match(html, /<h1 id="name">Binafsha Bakhramova<\/h1>/);
 const voters = Array.from(districtPage.matchAll(/data-group="([OT])" data-row="(\d)" data-col="(\d)"/g),
   ([, group, row, col]) => ({ group, row: Number(row), col: Number(col) }));

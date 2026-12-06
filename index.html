@@ -6,8 +6,9 @@
   <meta name="theme-color" content="#edf0e8">
   <meta name="description" content="Binafsha Bakhramova, Northeastern student working on redistricting research, urban data, and software. Projects, résumé, and photography.">
   <title>Binafsha Bakhramova</title>
-  <link rel="stylesheet" href="assets/app.css?v=ea31d2b892">
+  <link rel="stylesheet" href="assets/app.css?v=7c1c0f3d29">
   <script type="module" src="assets/app.js?v=597e924884"></script>
+  <script type="module" src="assets/project-previews.js?v=fdeceab8ed"></script>
   <script type="module" src="assets/photo-viewer.js?v=869150a80f"></script>
   <script type="module" src="assets/street-scene.js?v=a2981c1717"></script>
 </head>
@@ -57,30 +58,91 @@
       <h2 id="projects-title">Projects</h2>
       <div class="project-index">
         <article id="gerrymander-detector" class="project-entry project-entry--districts">
-          <a class="project-entry-link" href="projects/gerrymander-detector/" aria-labelledby="gerrymander-detector-entry">
-            <div class="project-entry-copy">
-              <h3 id="gerrymander-detector-entry">Gerrymander Detector</h3>
-              <p>Testing whether a congressional map is unusual</p>
+          <div class="project-entry-copy">
+            <h3><a class="project-entry-link" href="projects/gerrymander-detector/">Gerrymander Detector</a></h3>
+            <p>How much can district lines change an election?</p>
+          </div>
+          <figure class="district-comparison">
+            <label class="district-range" hidden>
+              <span>Drag the divider to compare the maps</span>
+              <input class="sr-only" type="range" min="0" max="100" value="50" aria-valuetext="Both layouts visible">
+            </label>
+            <div class="district-scrubber">
+              <svg viewBox="4 4 312 312" width="312" height="312" aria-hidden="true">
+                <rect x="13" y="13" width="294" height="294" rx="2" class="demo-ground"/>
+                <path d="M62 13v294M111 13v294M160 13v294M209 13v294M258 13v294M13 62h294M13 111h294M13 160h294M13 209h294M13 258h294" class="demo-grid"/>
+                <defs>
+                  <clipPath id="district-preview-before"><rect x="4" y="4" width="156" height="312"/></clipPath>
+                  <clipPath id="district-preview-after"><rect x="160" y="4" width="156" height="312"/></clipPath>
+                </defs>
+                <g class="demo-voters">
+                  <circle cx="38" cy="38" r="8" data-group="O"/>
+                  <circle cx="87" cy="38" r="8" data-group="O"/>
+                  <rect x="129" y="31" width="14" height="14" rx="2" data-group="T"/>
+                  <circle cx="185" cy="38" r="8" data-group="O"/>
+                  <rect x="227" y="31" width="14" height="14" rx="2" data-group="T"/>
+                  <circle cx="283" cy="38" r="8" data-group="O"/>
+                  <rect x="31" y="80" width="14" height="14" rx="2" data-group="T"/>
+                  <circle cx="87" cy="87" r="8" data-group="O"/>
+                  <circle cx="136" cy="87" r="8" data-group="O"/>
+                  <rect x="178" y="80" width="14" height="14" rx="2" data-group="T"/>
+                  <circle cx="234" cy="87" r="8" data-group="O"/>
+                  <rect x="276" y="80" width="14" height="14" rx="2" data-group="T"/>
+                  <circle cx="38" cy="136" r="8" data-group="O"/>
+                  <circle cx="87" cy="136" r="8" data-group="O"/>
+                  <circle cx="136" cy="136" r="8" data-group="O"/>
+                  <rect x="178" y="129" width="14" height="14" rx="2" data-group="T"/>
+                  <rect x="227" y="129" width="14" height="14" rx="2" data-group="T"/>
+                  <circle cx="283" cy="136" r="8" data-group="O"/>
+                  <circle cx="38" cy="185" r="8" data-group="O"/>
+                  <rect x="80" y="178" width="14" height="14" rx="2" data-group="T"/>
+                  <rect x="129" y="178" width="14" height="14" rx="2" data-group="T"/>
+                  <circle cx="185" cy="185" r="8" data-group="O"/>
+                  <circle cx="234" cy="185" r="8" data-group="O"/>
+                  <rect x="276" y="178" width="14" height="14" rx="2" data-group="T"/>
+                  <circle cx="38" cy="234" r="8" data-group="O"/>
+                  <rect x="80" y="227" width="14" height="14" rx="2" data-group="T"/>
+                  <circle cx="136" cy="234" r="8" data-group="O"/>
+                  <rect x="178" y="227" width="14" height="14" rx="2" data-group="T"/>
+                  <rect x="227" y="227" width="14" height="14" rx="2" data-group="T"/>
+                  <circle cx="283" cy="234" r="8" data-group="O"/>
+                  <rect x="31" y="276" width="14" height="14" rx="2" data-group="T"/>
+                  <circle cx="87" cy="283" r="8" data-group="O"/>
+                  <rect x="129" y="276" width="14" height="14" rx="2" data-group="T"/>
+                  <rect x="178" y="276" width="14" height="14" rx="2" data-group="T"/>
+                  <rect x="227" y="276" width="14" height="14" rx="2" data-group="T"/>
+                  <rect x="276" y="276" width="14" height="14" rx="2" data-group="T"/>
+                </g>
+                <path d="M13 13h294v294H13z M111 13v294 M209 13v294" class="demo-lines" clip-path="url(#district-preview-before)"/>
+                <path d="M13 13h294v294H13z M13 111h294 M13 209h294" class="demo-lines" clip-path="url(#district-preview-after)"/>
+                <g class="district-comparison-divider">
+                  <line x1="160" x2="160" y1="7" y2="313" stroke="#1d2924" stroke-width="2"/>
+                  <circle cx="160" cy="160" r="13" fill="#1d2924" stroke="#f5f3e9" stroke-width="2"/>
+                  <path d="M156 156l-4 4 4 4m8-8 4 4-4 4" fill="none" stroke="#fff" stroke-width="1.5"/>
+                </g>
+              </svg>
             </div>
-            <div class="project-entry-image">
-              <img src="assets/projects/screens/districting-680.webp"
-                srcset="assets/projects/screens/districting-680.webp 680w, assets/projects/screens/districting-1200.webp 1200w"
-                sizes="(max-width: 760px) 90vw, 49vw" width="680" height="472" fetchpriority="low" decoding="async" alt="Map and distribution from the Texas redistricting dashboard">
-            </div>
-          </a>
+            <figcaption>
+              <span><strong>Original lines</strong> Orange wins 1 district</span>
+              <span><strong>Redrawn lines</strong> Orange wins 2 districts</span>
+            </figcaption>
+            <p class="comparison-note">Both maps use the same 36 fictional voters.</p>
+          </figure>
         </article>
         <article id="common-senses" class="project-entry project-entry--sensors">
-          <a class="project-entry-link" href="projects/common-senses/" aria-labelledby="common-senses-entry">
-            <div class="project-entry-copy">
-              <h3 id="common-senses-entry">Common SENSES</h3>
-              <p>Checking what Boston’s air sensors report</p>
+          <div class="project-entry-copy">
+            <h3><a class="project-entry-link" href="projects/common-senses/">Common SENSES</a></h3>
+            <p>What do Boston’s sensors report at street level?</p>
+          </div>
+          <figure class="sensor-pan">
+            <figcaption><span>Blue Hill Avenue heat index preview</span><span data-pan-hint hidden>Drag sideways to pan</span></figcaption>
+            <div class="sensor-viewport" tabindex="0" role="region" aria-label="Scrollable Blue Hill Avenue map preview">
+              <div class="sensor-strip">
+                <img src="assets/projects/screens/senses-1200.webp" width="1200" height="833" fetchpriority="low" decoding="async"
+                  alt="Map of Boston showing heat index readings along the Blue Hill Avenue corridor.">
+              </div>
             </div>
-            <div class="project-entry-image">
-              <img src="assets/projects/screens/senses-680.webp"
-                srcset="assets/projects/screens/senses-680.webp 680w, assets/projects/screens/senses-1200.webp 1200w"
-                sizes="(max-width: 760px) 90vw, 49vw" width="680" height="472" fetchpriority="low" decoding="async" alt="Heat index markers along Blue Hill Avenue in Boston">
-            </div>
-          </a>
+          </figure>
         </article>
         <article id="tbca" class="project-entry project-entry--forecast">
           <a class="project-entry-link" href="projects/tbca/" aria-labelledby="tbca-entry">

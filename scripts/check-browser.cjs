@@ -49,6 +49,16 @@ async function assertLayout(page, width, height) {
   assert(layout.resumeBottom <= height, `Résumé hidden below fold at ${width}px`);
 }
 
+async function swipeAcross(session, box) {
+  const startX = box.x + box.width * .8;
+  const y = box.y + box.height / 2;
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: startX, y }] });
+  for (const fraction of [.12, .27, .42, .57]) {
+    await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: startX - box.width * fraction, y }] });
+  }
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+}
+
 (async () => {
   const options = { args: ['--enable-unsafe-swiftshader'] };
   if (process.env.CHROMIUM_EXECUTABLE) options.executablePath = process.env.CHROMIUM_EXECUTABLE;
@@ -100,6 +110,36 @@ async function assertLayout(page, width, height) {
       if (label === 'desktop' || label === 'phone') {
         await page.screenshot({ path: path.join(artifacts, `projects-${label}.png`) });
       }
+      if (label === 'desktop') {
+        const scrubber = page.locator('.district-scrubber');
+        const range = page.getByRole('slider', { name: 'Drag the divider to compare the maps' });
+        const originalVoters = await scrubber.locator('.demo-voters').innerHTML();
+        await range.press('Home');
+        assert.equal(await page.locator('#district-preview-before rect').getAttribute('width'), '0');
+        await range.press('End');
+        assert.equal(await page.locator('#district-preview-after rect').getAttribute('width'), '0');
+        await scrubber.scrollIntoViewIfNeeded();
+        const board = await scrubber.boundingBox();
+        await page.mouse.move(board.x + board.width * .7, board.y + board.height * .5);
+        await page.mouse.down();
+        await page.mouse.move(board.x + board.width * .26, board.y + board.height * .5, { steps: 8 });
+        await page.mouse.up();
+        assert(Math.abs(Number(await range.inputValue()) - 26) <= 1, 'Dragging does not move the comparison line');
+        assert.equal(await scrubber.locator('.demo-voters').innerHTML(), originalVoters);
+
+        const sensorPreview = page.getByRole('region', { name: 'Scrollable Blue Hill Avenue map preview' });
+        await sensorPreview.scrollIntoViewIfNeeded();
+        const view = await sensorPreview.boundingBox();
+        const start = await sensorPreview.evaluate(map => map.scrollLeft);
+        await page.mouse.move(view.x + view.width * .6, view.y + view.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(view.x + view.width * .4, view.y + view.height / 2, { steps: 8 });
+        await page.mouse.up();
+        const afterDrag = await sensorPreview.evaluate(map => map.scrollLeft);
+        assert(afterDrag > start, 'Dragging does not pan the Boston map preview');
+        await sensorPreview.press('ArrowLeft');
+        await page.waitForFunction(value => document.querySelector('.sensor-viewport').scrollLeft < value, afterDrag);
+      }
 
       for (const id of projects) {
         await page.locator(`.project-entry a[href="projects/${id}/"]`).click();
@@ -134,11 +174,11 @@ async function assertLayout(page, width, height) {
           const mapLink = page.getByRole('link', { name: 'Open the Blue Hill Avenue demo map' });
           await mapLink.focus();
           const focus = await mapLink.evaluate(link => ({
-            mapLayer: Number(getComputedStyle(link).zIndex) || 0,
-            textLayer: Number(getComputedStyle(document.querySelector('.case-meta')).zIndex),
+            mapLeft: link.getBoundingClientRect().left,
+            textRight: document.querySelector('.case-meta').getBoundingClientRect().right,
             captionOutline: getComputedStyle(link.querySelector('figcaption')).outlineStyle,
           }));
-          assert(focus.mapLayer < focus.textLayer, 'Focusing the map obscures the case-study introduction');
+          assert(focus.mapLeft > focus.textRight, 'The map overlaps the case-study introduction');
           assert.equal(focus.captionOutline, 'solid');
         }
         await page.getByRole('navigation', { name: 'More projects' }).getByRole('link', { name: 'All projects' }).click();
@@ -257,6 +297,29 @@ async function assertLayout(page, width, height) {
     await touch.waitForTimeout(650);
     assert(!touchBefore.equals(await touch.screenshot({ clip: touchClip })), 'The street view does not respond to a horizontal swipe');
     assert.equal(await touch.evaluate(() => scrollY), 0);
+    await touch.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Projects' }).tap();
+    const touchScrubber = touch.locator('.district-scrubber');
+    await touchScrubber.scrollIntoViewIfNeeded();
+    const touchBoard = await touchScrubber.boundingBox();
+    await swipeAcross(touchSession, touchBoard);
+    const touchRange = touch.getByRole('slider', { name: 'Drag the divider to compare the maps' });
+    const split = await touchRange.inputValue();
+    assert(Number(split) < 35);
+    const beforeScroll = await touch.evaluate(() => scrollY);
+    const x = touchBoard.x + touchBoard.width * .75;
+    const y = touchBoard.y + touchBoard.height * .7;
+    await touchSession.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    for (const offset of [25, 60, 100]) {
+      await touchSession.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - offset }] });
+    }
+    await touchSession.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await touch.waitForFunction(previous => scrollY > previous, beforeScroll);
+    assert.equal(await touchRange.inputValue(), split, 'A vertical swipe moves the comparison line');
+    const touchMap = touch.getByRole('region', { name: 'Scrollable Blue Hill Avenue map preview' });
+    await touchMap.scrollIntoViewIfNeeded();
+    const startScroll = await touchMap.evaluate(map => map.scrollLeft);
+    await swipeAcross(touchSession, await touchMap.boundingBox());
+    await touch.waitForFunction(value => document.querySelector('.sensor-viewport').scrollLeft > value, startScroll);
     await touch.goto(new URL('projects/gerrymander-detector/', url).href);
     await touch.getByRole('button', { name: 'Move the lines' }).tap();
     await touch.getByText('2 of 3 districts').waitFor();
@@ -264,14 +327,7 @@ async function assertLayout(page, width, height) {
     await touch.getByRole('link', { name: 'Open full photograph: Riverside train' }).tap();
     const touchViewer = touch.locator('.photo-viewer');
     await touchViewer.locator('img').waitFor({ state: 'visible' });
-    const viewerPicture = await touchViewer.locator('.viewer-picture').boundingBox();
-    const swipeY = viewerPicture.y + viewerPicture.height / 2;
-    const swipeX = viewerPicture.x + viewerPicture.width * .8;
-    await touchSession.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: swipeX, y: swipeY }] });
-    for (const offset of [40, 90, 150, 210]) {
-      await touchSession.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: swipeX - offset, y: swipeY }] });
-    }
-    await touchSession.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await swipeAcross(touchSession, await touchViewer.locator('.viewer-picture').boundingBox());
     await touchViewer.getByRole('heading', { name: 'Garden afternoon' }).waitFor();
     await touch.close();
 
