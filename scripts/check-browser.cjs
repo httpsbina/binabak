@@ -26,7 +26,7 @@ async function openPortfolio(page, errors) {
   });
   await page.goto(url);
   await page.evaluate(() => document.fonts.ready);
-  await page.locator('.map-art img').evaluate(photo => photo.decode());
+  await page.locator('.scene-still img').evaluate(photo => photo.decode());
 }
 
 async function assertLayout(page, width, height) {
@@ -64,6 +64,13 @@ async function assertLayout(page, width, height) {
         const target = await page.locator(`#${id}`).boundingBox();
         const header = await page.locator('.site-header').boundingBox();
         assert(target.y >= header.height - 1, `Sticky header covers ${id}`);
+        const screens = page.locator(`#${id} .project-screen img`);
+        for (const screen of await screens.all()) {
+          await screen.scrollIntoViewIfNeeded();
+          const element = await screen.elementHandle();
+          await page.waitForFunction(image => image.complete && image.naturalWidth > 0, element, { timeout: 8000 });
+          await screen.evaluate(image => image.decode());
+        }
         await page.goBack();
       }
 
@@ -113,20 +120,36 @@ async function assertLayout(page, width, height) {
     await keyboard.goto(new URL('#resume/product', url).href);
     await keyboard.waitForURL('**/#husky-marketplace');
 
-    const interactive = await browser.newPage();
+    const interactive = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     await openPortfolio(interactive, errors);
     const draw = interactive.getByRole('button', { name: 'Draw another map' });
     const map = interactive.locator('#district-map');
+    const pause = interactive.getByRole('button', { name: 'Pause motion' });
     assert.equal(await map.isVisible(), true);
     const before = await map.evaluate(canvas => canvas.toDataURL());
+    await interactive.waitForFunction(frame => document.getElementById('district-map').toDataURL() !== frame, before);
+    await pause.focus();
+    await pause.press('Enter');
+    const staticFrame = await map.evaluate(canvas => canvas.toDataURL());
+    await interactive.evaluate(async () => {
+      for (let frame = 0; frame < 4; frame++) await new Promise(requestAnimationFrame);
+    });
+    assert.equal(await map.evaluate(canvas => canvas.toDataURL()), staticFrame);
     await draw.focus();
     await interactive.keyboard.press('Enter');
     await interactive.waitForFunction(() => Number(document.getElementById('map-count').value) > 1);
-    assert.notEqual(await map.evaluate(canvas => canvas.toDataURL()), before);
+    assert.notEqual(await map.evaluate(canvas => canvas.toDataURL()), staticFrame);
+    await interactive.getByRole('button', { name: 'Resume motion' }).press('Enter');
     const bounds = await map.boundingBox();
-    await interactive.mouse.move(bounds.x + 50, bounds.y + 50);
+    await interactive.mouse.move(bounds.x + bounds.width * .73, bounds.y + bounds.height * .45);
     await interactive.waitForFunction(() => Number(document.getElementById('map-count').value) > 2);
     await interactive.close();
+
+    const touch = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+    await openPortfolio(touch, errors);
+    await touch.locator('#district-map').tap({ position: { x: 185, y: 160 } });
+    await touch.waitForFunction(() => Number(document.getElementById('map-count').value) > 1);
+    await touch.close();
 
     const staticPage = await browser.newPage({ javaScriptEnabled: false });
     await openPortfolio(staticPage, errors);

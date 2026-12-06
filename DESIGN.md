@@ -1,45 +1,37 @@
 # Binafsha Bakhramova’s personal atlas
 
-The opening spread pairs the name, introduction, résumé, and email with an interactive plate about redistricting. The research is the first thing a technical visitor can touch. The header still takes readers straight to Projects, About, Photos, Contact, and the PDF.
+## Opening
+
+At night, a model of a redistricting map floats above a field of contour lines. The map is a three-dimensional object with depth, raised districts, and a slowly changing viewing angle. Move across the map to redraw a pair of neighboring districts. A visible button also draws a map. The opening displays the name, introduction, résumé, and email in ordinary HTML, beside the scene on desktop and above it on phones.
+
+The districts use fictional precincts with equal populations. A randomized spanning tree splits the joined pair into connected districts of 36 precincts. The result is a method illustration. The contour field gives the scene a sense of depth and carries no geographic or electoral meaning.
+
+## References
+
+- Murat Khidoyatov embeds a model of his own research in the opening and gives its movement a clear purpose.
+- Bruno Simon gives his three-dimensional scene shape and scale through a low viewing angle, shadows, and changing perspective.
+- Maxime Heckel treats motion and material as a way to show what he makes. Josh W. Comeau puts a readable introduction and navigation beside an interactive signature.
+
+Use these principles for a map in Binafsha’s field. It has its own color, proportions, subject, and interaction.
 
 ## Palette and type
 
-| Color | Value | Use |
+| Token | Value | Use |
 | --- | --- | --- |
-| Night ink | `#252720` | Opening, navigation, and atlas colophon |
-| Warm paper | `#F2E6CA` | Reading surface and light text on dark plates |
-| Map sheet | `#E4D3AC` | Plot backing and figure labels |
-| Copper clay | `#8D3824` | Plate citations and links on paper |
-| Reed | `#5C6450` | Contours, rules, and secondary text on paper |
-| Lamplight | `#F0A86F` | Links, key lines, and focus on night ink |
+| Carbon | `#171a17` | Opening and project backgrounds |
+| Stone | `#eee7d7` | Text and light editorial sections |
+| Amber | `#f2b371` | Links, focus, and the map’s warm face color |
+| Oxide | `#96483b` | Print details and chart marks |
+| Moss | `#738878` | Contour lines and muted green map surfaces |
 
-Take color from the sunlit brick behind the campus trees, the dark greenery around the Riverside train, and the warm highlights in the street photos. The imagery keeps its original color. Gloock gives the name and headings the proportions of an atlas title. System sans-serif is for reading. IBM Plex Mono is reserved for indices, places, legend labels, and measurements.
+Keep Gloock for the name and project titles. Set long text in the system sans and labels in IBM Plex Mono. The dark green and warm light come from the street and campus photographs.
 
-## Grid and plates
+## Selected work
 
-```text
-bina.                   Projects   About   Photos   Contact   Résumé
-╭ opening spread ──────────────────────────────────────────────────╮
-  Binafsha Bakhramova         Plate 00 / A redistricting illustration
-  Introduction               Lettered grid and district boundaries
-  View résumé  Email         Legend, precinct-unit scale, map count
-╰──────────────────────────────────────────────────────────────────╯
-  Atlas index                 Four numbered studies and their places
-  01  Redistricting           A comparison chart and research notes
-  02  Boston sensors          Photo and analytical notes side by side
-  03  EU labor model          Travel observation and forecast record
-  04  Campus resale           Vertical flow across the page
-  Other projects              About, education and recognition
-  Field observations          Full photos with place and date metadata
-  Atlas colophon              Contact and document links
-```
+Use actual application screenshots as the first visual evidence. Put the redistricting dashboard and results together. Lead Common SENSES with its Blue Hill Avenue sensor map and identify any demo labels preserved in the capture. Use the project's own employment dashboard screen for TBCA. Put the deployed marketplace alongside Binafsha’s role and the interface she built. Case copy, source links, and diagrams remain readable below the visual evidence. Keep photography in its own section, with original color and full frames.
 
-Plate numbers cross-reference the index. Location headings specify the actual geography of each project. Use a legend and scale in precinct units for the invented map, a numeric axis for the vote comparison, and sample counts for study panels. The coordinate and date fields carry publication facts. Where the library lacks a capture date or a confirmed location, mark it as unrecorded. A Leuven placeholder stays labeled until a verified local frame can replace it.
+Use the Home, Projects, About, Photos, Contact, and résumé paths already on the site. Preserve legacy URLs and the standalone map.
 
-The static opening image in the first design moved the visitor straight from a biography to a photo slideshow. Here the hero demonstrates Binafsha’s research method and the photographs appear with the work, then in the field observations. The dark cover and tan map sheet establish the atlas, while each research plate uses a different composition based on what it has to show.
+## Motion and performance
 
-## Redistricting interaction
-
-The canvas starts with a still grid of equal-population fictional precincts. A cursor selects neighboring districts for recombination. A randomized spanning tree of their combined precincts is split at an equal-population cut. Draws count only when a new valid grouping is shown. Each precinct contributes one unit in the model. All six districts stay connected with the same number of precincts. The graphic carries no real electoral data or party colors.
-
-Pointer redraws are throttled and apply only inside the diagram. Touch and keyboard visitors can use a clearly labeled draw control. There is no movement at rest. With reduced motion or JavaScript disabled, the same numbered plate is a still. There are no full-screen effects, audio, or camera access.
+The welcome scene uses a small perspective renderer and a capped device pixel ratio. Animate only while the cover is in view. Small pointer movements influence the camera and can redraw the model, while keyboard activation draws immediately. An explicit pause freezes the scene. Reduced motion and JavaScript-free rendering use a static image. Text, navigation, project screens, and the résumé render independently of the scene.

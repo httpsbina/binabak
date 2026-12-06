@@ -14,8 +14,9 @@ Open <http://127.0.0.1:4173/>. No build step or backend is required. The site us
 
 - `index.html` contains the portfolio, including all case studies and gallery captions.
 - `assets/app.css` and `assets/app.js` provide the layout, sticky navigation, and optional map interaction.
-- `assets/districts.js` recombines districts on the fictional map. The static plate is in `assets/atlas/`.
-- `assets/photos/web/` holds resized WebP images for the redesign.
+- `assets/districts.js` recombines districts. `assets/terrain.js` projects the model and contour field into 3D. The still frames in `assets/atlas/` are renders of the same scene.
+- `assets/photos/web/` holds the original photo library’s WebP variants.
+- `assets/projects/screens/` holds WebP captures from the [research dashboard](https://httpsbina.github.io/gerrymander-detector/), the Blue Hill Avenue map’s labeled demo state, the archived TBCA app and [team report](https://httpsbina.github.io/26su-TBCA/team_posts/phase2post/), and the Husky Marketplace project review and [Vercel sign-in](https://husky-marketplace.vercel.app/).
 - `assets/resume.pdf` is the public résumé linked from the site.
 - `assets/common-senses/live-map.html` is the standalone Blue Hill Avenue map.
 - `DESIGN.md` documents the typography, colors, layout, and motion.

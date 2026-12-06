@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#252720">
+  <meta name="theme-color" content="#171a17">
   <meta name="description" content="Binafsha Bakhramova, Northeastern student working on redistricting research, urban data, and software. Selected projects, résumé, and photography.">
   <title>Binafsha Bakhramova | Personal Atlas</title>
   <link rel="stylesheet" href="assets/app.css">
@@ -29,6 +29,13 @@
   <main id="main" tabindex="-1">
     <section class="hero" id="home" aria-labelledby="name">
       <div class="container hero-layout">
+        <div class="scene" aria-hidden="true">
+          <picture class="scene-still">
+            <source media="(max-width: 789px)" srcset="assets/atlas/terrain-mobile.webp">
+            <img src="assets/atlas/terrain-desktop.webp" width="1440" height="800" alt="" fetchpriority="high">
+          </picture>
+          <canvas id="district-map" width="1440" height="760" hidden></canvas>
+        </div>
         <div class="hero-copy">
           <h1 id="name">Binafsha<br>Bakhramova<span>.</span></h1>
           <p class="intro">I study business administration and political science at Northeastern. I use data to study congressional maps and air quality in Boston, and I build software for students.</p>
@@ -39,34 +46,19 @@
           <div class="hero-location"><span>Boston / Brooklyn</span><a href="#projects">Open the plate index <span class="down-arrow" aria-hidden="true"></span></a></div>
         </div>
 
-        <figure class="map-plate" aria-labelledby="map-title" aria-describedby="map-caption">
-          <div class="map-heading">
-            <div><span class="plate-number">Plate 00</span><h2 id="map-title">Redrawing districts</h2></div>
+        <div class="scene-caption" aria-labelledby="map-title">
+          <div class="scene-meta"><span class="plate-number">Plate 00</span><h2 id="map-title">Redrawing districts</h2></div>
+          <p>Fictional precincts. Six connected districts of 36 precincts each.</p>
+          <div class="map-actions">
             <p class="map-count">Maps drawn <output id="map-count" aria-live="off">1</output></p>
-          </div>
-          <div class="map-description">
-            <p id="map-caption">A fictional precinct grid. Every redraw keeps six connected districts of 36 precincts each.</p>
-            <button class="map-draw" type="button" hidden>Draw another map</button>
-          </div>
-          <div class="map-sheet">
-            <div class="map-columns" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span></div>
-            <div class="map-rows" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span></div>
-            <div class="map-art">
-              <img src="assets/atlas/districts-still.svg" width="720" height="480" alt="Illustration of 216 square precincts grouped into six equally sized, connected districts." fetchpriority="high">
-              <canvas id="district-map" width="720" height="480" aria-hidden="true" hidden></canvas>
-            </div>
-            <div class="map-key" role="group" aria-label="Map legend">
-              <span><i class="key-line" aria-hidden="true"></i> District boundary</span>
-              <span><i class="key-cell" aria-hidden="true"></i> Precinct</span>
-              <span class="scale"><i aria-hidden="true"></i><span>6 precincts</span></span>
+            <div class="map-controls">
+              <button class="map-draw" type="button" hidden>Draw another map</button>
+              <button class="map-pause" type="button" aria-pressed="false" hidden>Pause motion</button>
             </div>
           </div>
-          <figcaption class="map-caption">
-            <p class="map-instructions" hidden><span>Move across the grid</span><span>Tap the grid</span> to redraw.</p>
-            <a href="#gerrymander-detector">Research in Plate 01</a>
-            <span class="sr-only" role="status" id="map-status"></span>
-          </figcaption>
-        </figure>
+          <p class="map-instructions" hidden><span>Move across the map</span><span>Tap the map</span> to draw.</p>
+          <span class="sr-only" role="status" id="map-status"></span>
+        </div>
       </div>
     </section>
 
@@ -87,6 +79,11 @@
           <p class="tools">Python, GerryChain, GeoPandas, NetworkX</p>
           <a class="text-link" href="https://github.com/httpsbina/gerrymander-detector">Source code on GitHub</a>
         </header>
+        <figure class="project-screen primary-screen">
+            <a class="screen-link" href="https://httpsbina.github.io/gerrymander-detector/" aria-label="Open the Gerrymander Detector dashboard"><img src="assets/projects/screens/districting-1200.webp" srcset="assets/projects/screens/districting-680.webp 680w, assets/projects/screens/districting-1200.webp 1200w"
+              sizes="(max-width: 789px) 92vw, 58vw" width="1200" height="833" loading="lazy" decoding="async" alt="Gerrymander Detector dashboard with Texas and North Carolina highlighted on a United States map."></a>
+            <figcaption>Gerrymander Detector / Research dashboard</figcaption>
+          </figure>
         <figure class="comparison" aria-labelledby="comparison-title">
           <figcaption id="comparison-title">Democratic-majority districts</figcaption>
           <p class="figure-note">Texas 2025 / modeled 2024 presidential votes</p>
@@ -118,12 +115,11 @@
           <p class="tools">Python, JavaScript, Leaflet</p>
           <a class="text-link" href="assets/common-senses/live-map.html">Open the Blue Hill Avenue map</a>
         </header>
-        <figure class="field-inset">
-          <img src="assets/photos/web/photo-08-garden-afternoon-880.webp"
-            srcset="assets/photos/web/photo-08-garden-afternoon-480.webp 480w, assets/photos/web/photo-08-garden-afternoon-880.webp 880w"
-            sizes="(max-width: 700px) 90vw, 34vw" width="1350" height="1800" alt="Two people sit by the Public Garden lagoon with its suspension bridge in the distance." loading="lazy" decoding="async">
-          <figcaption><span class="plate-number">Observation 08</span><span>Public Garden, Boston / Date unrecorded</span></figcaption>
-        </figure>
+        <figure class="project-screen primary-screen">
+            <a class="screen-link" href="assets/common-senses/live-map.html" aria-label="Open the Blue Hill Avenue map"><img src="assets/projects/screens/senses-1200.webp" srcset="assets/projects/screens/senses-680.webp 680w, assets/projects/screens/senses-1200.webp 1200w"
+              sizes="(max-width: 789px) 92vw, 58vw" width="1200" height="833" loading="lazy" decoding="async" alt="Blue Hill Avenue sensor map showing heat index markers near the Boston corridor and a classification legend."></a>
+            <figcaption>Blue Hill Avenue / Demo snapshot shown when the live feed is unavailable</figcaption>
+          </figure>
         <div class="case-body">
           <p>Common SENSES measures air quality, heat, and noise in partnership with the City of Boston’s Office of Emerging Technology.</p>
           <h4>What I built</h4>
@@ -138,20 +134,23 @@
         <div class="plate-register"><span class="plate-number">Plate 03</span><span>Leuven, Belgium</span><span>50.88° N / 4.70° E</span></div>
         <header class="case-meta">
           <h3 id="tbca-title">EU Labor-Market Modeling</h3>
+          <p class="case-proof">I built two employment forecasting models using data from 27 EU countries and eight sectors.</p>
           <p>Data Science Researcher, TBCA<br>May to June 2026, Leuven, Belgium</p>
           <p class="tools">Python, pandas, scikit-learn, Flask, MySQL</p>
           <a class="text-link" href="https://github.com/httpsbina/26su-TBCA">Project repository</a>
           <a class="text-link" href="https://httpsbina.github.io/26su-TBCA/bina/journal/">Research journal</a>
         </header>
-        <div class="tbca-observations">
-          <p class="travel-context">Field photograph from the Dialogue trip</p>
-          <figure class="field-inset">
-            <img src="assets/photos/web/photo-04-late-sun-880.webp"
-              srcset="assets/photos/web/photo-04-late-sun-480.webp 480w, assets/photos/web/photo-04-late-sun-880.webp 880w"
-              sizes="(max-width: 700px) 90vw, 32vw" width="1349" height="1800" alt="Late light on a narrow street with timbered buildings and the spire of Strasbourg Cathedral." loading="lazy" decoding="async">
-            <figcaption><span class="plate-number">Observation 04</span><span>Strasbourg, France / Date unrecorded</span></figcaption>
+        <div class="tbca-screens">
+          <figure class="project-screen primary-screen">
+            <a class="screen-link" href="https://httpsbina.github.io/26su-TBCA/bina/journal/" aria-label="Open the TBCA research journal"><img src="assets/projects/screens/tbca-app-1200.webp" srcset="assets/projects/screens/tbca-app-680.webp 680w, assets/projects/screens/tbca-app-1200.webp 1200w"
+              sizes="(max-width: 789px) 92vw, 58vw" width="1200" height="759" loading="lazy" decoding="async" alt="The Best Choice Academics interface with Student, Labor Statistician, and Budget Manager views."></a>
+            <figcaption>TBCA / Archived application screen</figcaption>
           </figure>
-          <p class="field-placeholder"><span>Leuven, Belgium</span><span>Photograph pending</span></p>
+          <figure class="project-screen chart-screen">
+            <a class="screen-link" href="https://httpsbina.github.io/26su-TBCA/team_posts/phase2post/" aria-label="Open the TBCA team report"><img src="assets/projects/screens/tbca-chart-1200.webp" srcset="assets/projects/screens/tbca-chart-680.webp 680w, assets/projects/screens/tbca-chart-1200.webp 1200w"
+              sizes="(max-width: 789px) 92vw, 58vw" width="1200" height="547" loading="lazy" decoding="async" alt="The TBCA team’s published chart showing EU27 graduates by field of study over time."></a>
+            <figcaption>EU27 graduates by field / Team report</figcaption>
+          </figure>
         </div>
         <div class="model-record">
           <dl class="study-counts">
@@ -163,7 +162,6 @@
           <div class="time-band"><span>2012–2020 <b>Training</b></span><span>2021–2023 <b>Held-out test</b></span></div>
         </div>
         <div class="case-body">
-          <p class="case-proof">I built two employment forecasting models using data from 27 EU countries and eight sectors.</p>
           <p>Our team built a dashboard for comparing forecasts by country and industry. I developed the forecasting and budget models and helped build the university recommender.</p>
           <h4>How I built it</h4>
           <p>I matched education and industry codes by hand to assemble 2,354 observations from 2012 to 2023. A near-perfect score showed that future data had leaked into model training. I rebuilt the test by training on 2012–2020 and holding out 2021–2023.</p>
@@ -177,11 +175,24 @@
         <div class="plate-register"><span class="plate-number">Plate 04</span><span>Northeastern University</span><span>Boston campus</span></div>
         <header class="case-meta">
           <h3 id="marketplace-title">Husky Marketplace</h3>
+          <p class="case-proof">I designed the API and built the frontend for our team’s campus resale platform.</p>
           <p>Software Product Lab Member, Forge<br>September 2026 to present</p>
           <p class="tools">Next.js, React, TypeScript, Supabase, PostgreSQL, Figma</p>
           <a class="text-link" href="https://github.com/Forge-NU/HuskyMarketplace">Team repository</a>
           <a class="text-link" href="https://www.figma.com/design/maLPrdzL4LrQCWIlZpBbME/Husky-Marketplace-%E2%80%94-Fresh-Visual-Direction?t=sJaEVa4KZsCz0nM1-0">Figma prototype</a>
         </header>
+        <div class="marketplace-screens">
+          <figure class="project-screen primary-screen">
+            <a class="screen-link" href="https://husky-marketplace.vercel.app/" aria-label="Open Husky Marketplace on Vercel"><img src="assets/projects/screens/husky-home-1200.webp" srcset="assets/projects/screens/husky-home-680.webp 680w, assets/projects/screens/husky-home-1200.webp 1200w"
+              sizes="(max-width: 789px) 92vw, 58vw" width="1200" height="879" loading="lazy" decoding="async" alt="Marketplace homepage preview with a desk listing and categories for clothes, dorm goods, and technology."></a>
+            <figcaption>Husky Marketplace / Project review build with sample listings</figcaption>
+          </figure>
+          <figure class="project-screen secondary-screen">
+            <a class="screen-link" href="https://husky-marketplace.vercel.app/login" aria-label="Open the marketplace sign-in"><img src="assets/projects/screens/husky-login-1200.webp" srcset="assets/projects/screens/husky-login-680.webp 680w, assets/projects/screens/husky-login-1200.webp 1200w"
+              sizes="(max-width: 789px) 92vw, 58vw" width="1200" height="833" loading="lazy" decoding="async" alt="Husky Marketplace sign-in page from the public Vercel deployment."></a>
+            <figcaption>Student sign-in / Vercel deployment</figcaption>
+          </figure>
+        </div>
         <figure class="product-flow">
           <figcaption>Marketplace architecture</figcaption>
           <ol>
@@ -191,7 +202,6 @@
           </ol>
         </figure>
         <div class="case-body">
-          <p class="case-proof">I designed the API and built the frontend for our team’s campus resale platform.</p>
           <p>For Forge’s Software Product Lab, we designed the marketplace around move-out. Students could browse secondhand items and find moving help in the prototype.</p>
           <h4>What I built</h4>
           <p>I wrote the API design for student verification, listings, saved items, offers, messaging, and moving tasks. I prototyped the listing, saved-item, and moving-help flows in Figma, then built the Next.js and TypeScript frontend and integrated it with Supabase and PostgreSQL.</p>

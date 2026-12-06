@@ -1,54 +1,53 @@
-import { boundaries, columns, districtColors, initialMap, recombine, rows } from './districts.js';
+import { initialMap, recombine } from './districts.js';
+import { createTerrain } from './terrain.js';
 
 const canvas = document.getElementById('district-map');
-const context = canvas.getContext('2d');
+const hero = document.getElementById('home');
 const drawButton = document.querySelector('.map-draw');
+const pauseButton = document.querySelector('.map-pause');
 const instructions = document.querySelector('.map-instructions');
 const count = document.getElementById('map-count');
 const status = document.getElementById('map-status');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const cellPixels = canvas.width / columns;
 
 let districts = initialMap();
+const terrain = createTerrain(canvas, districts);
 let mapsDrawn = 1;
 let lastCell = -1;
 let lastDraw = -Infinity;
+let paused = false;
+let onScreen = false;
+let animation = 0;
+let lastFrame = -Infinity;
+let clock = 0;
+let lastTick;
 
-function paintMap() {
-  context.clearRect(0, 0, canvas.width, canvas.height);
-  context.save();
-  context.scale(cellPixels, cellPixels);
-  districts.forEach((district, cell) => {
-    context.fillStyle = districtColors[district];
-    context.fillRect(cell % columns, Math.floor(cell / columns), 1, 1);
-  });
-  context.strokeStyle = 'rgba(37, 39, 32, .5)';
-  context.lineWidth = .035;
-  context.beginPath();
-  for (let x = 1; x < columns; x++) {
-    context.moveTo(x, 0);
-    context.lineTo(x, rows);
+function drawFrame(now) {
+  animation = 0;
+  if (canvas.hidden || paused || !onScreen || document.hidden) return;
+  if (now - lastFrame >= 1000 / 30) {
+    if (lastTick !== undefined) clock += Math.min(now - lastTick, 65);
+    lastTick = now;
+    terrain.render(clock);
+    lastFrame = now;
   }
-  for (let y = 1; y < rows; y++) {
-    context.moveTo(0, y);
-    context.lineTo(columns, y);
-  }
-  context.stroke();
+  scheduleFrame();
+}
 
-  context.strokeStyle = '#252720';
-  context.lineWidth = .11;
-  context.lineCap = 'square';
-  context.beginPath();
-  for (const [x, y, toX, toY] of boundaries(districts)) {
-    context.moveTo(x, y);
-    context.lineTo(toX, toY);
+function scheduleFrame() {
+  if (!animation && !paused && onScreen && !canvas.hidden && !document.hidden) {
+    animation = requestAnimationFrame(drawFrame);
   }
-  context.stroke();
-  context.restore();
+}
+
+function stopFrame() {
+  cancelAnimationFrame(animation);
+  animation = 0;
+  lastTick = undefined;
 }
 
 function redrawAt(cell, announce = false) {
-  if (canvas.hidden) return;
+  if (canvas.hidden || cell < 0) return;
   const next = recombine(districts, cell);
   if (next === districts) {
     if (announce) {
@@ -62,40 +61,62 @@ function redrawAt(cell, announce = false) {
   count.value = mapsDrawn.toString();
   status.classList.add('sr-only');
   if (announce) status.textContent = `Map ${mapsDrawn} drawn.`;
-  paintMap();
-}
-
-function pointerCell(event) {
-  const bounds = canvas.getBoundingClientRect();
-  const column = Math.max(0, Math.min(columns - 1, Math.floor((event.clientX - bounds.left) / bounds.width * columns)));
-  const row = Math.max(0, Math.min(rows - 1, Math.floor((event.clientY - bounds.top) / bounds.height * rows)));
-  return row * columns + column;
+  terrain.setMap(districts, !paused);
+  if (paused) terrain.render(clock);
 }
 
 function updatePreview() {
-  const still = reducedMotion.matches || !context;
+  const still = reducedMotion.matches || !terrain;
   canvas.hidden = still;
+  hero.classList.toggle('has-scene', !still);
   drawButton.hidden = still;
+  pauseButton.hidden = still;
   instructions.hidden = still;
+  count.value = still ? '1' : mapsDrawn.toString();
   if (still) {
-    count.value = '1';
-  } else {
-    count.value = mapsDrawn.toString();
-    paintMap();
+    stopFrame();
+    return;
   }
+  terrain.resize();
+  terrain.render(clock);
+  scheduleFrame();
 }
 
 canvas.addEventListener('pointermove', event => {
-  if (event.pointerType === 'touch' || event.timeStamp - lastDraw < 130) return;
-  const cell = pointerCell(event);
-  if (cell === lastCell) return;
+  if (event.pointerType === 'touch' || paused) return;
+  const cell = terrain.track(event.clientX, event.clientY);
+  if (cell < 0 || cell === lastCell || event.timeStamp - lastDraw < 390) return;
   lastCell = cell;
   lastDraw = event.timeStamp;
   redrawAt(cell);
 });
-canvas.addEventListener('pointerleave', () => { lastCell = -1; });
-canvas.addEventListener('click', event => redrawAt(pointerCell(event), true));
+canvas.addEventListener('pointerleave', () => {
+  lastCell = -1;
+  terrain.recenter();
+});
+canvas.addEventListener('click', event => redrawAt(terrain.track(event.clientX, event.clientY), true));
 drawButton.addEventListener('click', () => redrawAt(Math.floor(Math.random() * districts.length), true));
+pauseButton.addEventListener('click', () => {
+  paused = !paused;
+  pauseButton.setAttribute('aria-pressed', String(paused));
+  pauseButton.textContent = paused ? 'Resume motion' : 'Pause motion';
+  if (paused) stopFrame();
+  else scheduleFrame();
+});
+new IntersectionObserver(([entry]) => {
+  onScreen = entry.isIntersecting;
+  if (onScreen) scheduleFrame();
+  else stopFrame();
+}).observe(hero);
+new ResizeObserver(() => {
+  if (canvas.hidden) return;
+  terrain.resize();
+  terrain.render(clock);
+}).observe(canvas);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopFrame();
+  else scheduleFrame();
+});
 reducedMotion.addEventListener('change', updatePreview);
 updatePreview();
 
