@@ -2,7 +2,7 @@
 
 ## What the opening explains
 
-Binafsha is from Brooklyn and studies business administration and political science at Northeastern. Her work makes questions about places concrete: who a congressional map represents, what Boston’s air sensors report, and what software can do for students. Start with her full name, a short introduction in her voice, and direct résumé and email links. Pair it with her own Public Garden photograph. Its caption identifies the place and who took the photograph.
+Binafsha is from Brooklyn and studies business administration and political science at Northeastern. Her work makes questions about places concrete: who a congressional map represents, what Boston’s air sensors report, and what software can do for students. Start with her full name, a short introduction in her voice, an email link under the introduction, and a single direct résumé link in the sticky navigation. Pair it with her own Public Garden photograph. Its caption identifies the place and who took the photograph.
 
 ## Visual direction
 

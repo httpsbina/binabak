@@ -38,7 +38,8 @@ for (const [axis, expected] of [['col', 1], ['row', 2]]) {
 console.log('Verified fixed voters, equal district sizes, and both example outcomes.');
 assert.ok(!/Selected work|Plate \d+/i.test(html));
 assert.ok(html.includes('mailto:bakhramova.b@northeastern.edu'));
-assert.ok(html.includes('href="assets/resume.pdf" download'));
+assert.equal(Array.from(html.matchAll(/href="assets\/resume\.pdf"/g)).length, 1);
+assert.doesNotMatch(html, /Detecting geometry|Draw a map|Show changes|Explore projects/);
 assert.ok(!html.includes('[CHECK]'));
 
 const pdf = await readFile(pathInRepo('assets/resume.pdf'));

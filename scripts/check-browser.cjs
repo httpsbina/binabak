@@ -39,12 +39,14 @@ async function assertLayout(page, width, height) {
       contentWidth: document.documentElement.scrollWidth,
       nameRight: text.getBoundingClientRect().right,
       nameBlockRight: name.getBoundingClientRect().right,
-      actionsBottom: document.querySelector('.hero-actions').getBoundingClientRect().bottom,
+      emailBottom: document.querySelector('.hero-contact').getBoundingClientRect().bottom,
+      resumeBottom: document.querySelector('.header-resume').getBoundingClientRect().bottom,
     };
   });
   assert(layout.contentWidth <= width, `Page overflows horizontally at ${width}px`);
   assert(layout.nameRight <= layout.nameBlockRight + 2, `Name overflows its column at ${width}px`);
-  assert(layout.actionsBottom <= height, `Résumé or email hidden below fold at ${width}px`);
+  assert(layout.emailBottom <= height, `Email hidden below fold at ${width}px`);
+  assert(layout.resumeBottom <= height, `Résumé hidden below fold at ${width}px`);
 }
 
 (async () => {
@@ -86,11 +88,9 @@ async function assertLayout(page, width, height) {
       }
       assert.equal(await photos.count(), 15);
       await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Contact' }).click();
-      const [download] = await Promise.all([
-        page.waitForEvent('download'),
-        page.getByRole('link', { name: 'Download résumé' }).click(),
-      ]);
-      assert.equal(download.suggestedFilename(), 'Binafsha-Bakhramova-Resume.pdf');
+      assert.equal(await page.locator('a[href="assets/resume.pdf"]').count(), 1);
+      const resume = page.getByRole('link', { name: 'Résumé (PDF)', exact: true });
+      assert.equal(await resume.getAttribute('href'), 'assets/resume.pdf');
       await page.close();
     }
 
@@ -170,12 +170,12 @@ async function assertLayout(page, width, height) {
     assert.equal(await staticPage.getByRole('button', { name: 'Move the lines' }).count(), 0);
     assert.equal(await staticPage.locator('.district-demo noscript p').isVisible(), true);
     assert.equal(await staticPage.locator('.gallery-grid a').first().getAttribute('href'), 'assets/photos/web/photo-11-campus-light-880.webp');
-    assert.equal(await staticPage.locator('.hero-actions').getByRole('link', { name: 'View résumé (PDF)', exact: true }).getAttribute('href'), 'assets/resume.pdf');
+    assert.equal(await staticPage.getByRole('link', { name: 'Résumé (PDF)', exact: true }).getAttribute('href'), 'assets/resume.pdf');
     const response = await staticPage.request.get(new URL('assets/resume.pdf', url).href);
     assert.equal(response.status(), 200);
     assert.match(response.headers()['content-type'], /application\/pdf/);
     assert.deepEqual(errors, []);
-    console.log(`Passed layout, navigation, photos and downloads at ${viewports.length} widths. Keyboard, reduced motion and no-JavaScript checks passed.`);
+    console.log(`Passed layout, navigation, photos and résumé access at ${viewports.length} widths. Keyboard, reduced motion and no-JavaScript checks passed.`);
     console.log(`Screenshots: ${artifacts}`);
   } finally {
     await browser.close();
