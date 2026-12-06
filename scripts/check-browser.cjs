@@ -26,8 +26,9 @@ async function openPortfolio(page, errors) {
   });
   await page.goto(url);
   await page.evaluate(() => document.fonts.ready);
-  const photo = await page.locator('.hero-photograph img').elementHandle();
-  await page.waitForFunction(image => image.complete && image.naturalWidth > 0, photo, { timeout: 8000 });
+  for (const photo of await page.locator('.photo-print img').elementHandles()) {
+    await page.waitForFunction(image => image.complete && image.naturalWidth > 0, photo, { timeout: 8000 });
+  }
 }
 
 async function assertLayout(page, width, height) {
@@ -59,7 +60,27 @@ async function assertLayout(page, width, height) {
       const page = await browser.newPage({ viewport: { width, height } });
       await openPortfolio(page, errors);
       await assertLayout(page, width, height);
-      await page.screenshot({ path: path.join(artifacts, `${label}.png`) });
+      await page.screenshot({ path: path.join(artifacts, `${label}.png`), animations: 'disabled' });
+      if (label === 'small-phone') {
+        const header = await page.locator('.site-header').boundingBox();
+        assert(header.height < 110, 'Résumé wraps below the other navigation links');
+      }
+      if (label === 'phone') {
+        const galleryLink = await page.getByRole('link', { name: 'Field observations' }).boundingBox();
+        assert(galleryLink.y + galleryLink.height <= height, 'Field observations link falls below the opening screen');
+      }
+      if (label === 'desktop') {
+        const stage = page.locator('.photo-stage');
+        const sculpture = stage.locator('.photo-sculpture');
+        assert.equal(await stage.evaluate(element => getComputedStyle(element).perspective), '900px');
+        assert.equal(await sculpture.evaluate(element => getComputedStyle(element).transformStyle), 'preserve-3d');
+        const neutral = await sculpture.evaluate(element => getComputedStyle(element).transform);
+        const box = await stage.boundingBox();
+        await page.mouse.move(box.x + box.width * .8, box.y + box.height * .65);
+        await page.waitForFunction(value => getComputedStyle(document.querySelector('.photo-sculpture')).transform !== value, neutral);
+        await page.mouse.move(0, 0);
+        await page.waitForFunction(value => getComputedStyle(document.querySelector('.photo-sculpture')).transform === value, neutral);
+      }
       await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Projects' }).click();
 
       for (const id of projects) {
@@ -104,6 +125,8 @@ async function assertLayout(page, width, height) {
 
     const keyboard = await browser.newPage({ reducedMotion: 'reduce' });
     await openPortfolio(keyboard, errors);
+    assert.equal(await keyboard.locator('.photo-print--front').evaluate(element => getComputedStyle(element).animationName), 'none');
+    assert.equal(await keyboard.locator('.photo-sculpture').evaluate(element => getComputedStyle(element).transitionDuration), '0s');
     await keyboard.keyboard.press('Tab');
     assert.equal(await keyboard.locator(':focus').textContent(), 'Skip to content');
     await keyboard.keyboard.press('Enter');
@@ -166,7 +189,7 @@ async function assertLayout(page, width, height) {
     const staticPage = await browser.newPage({ javaScriptEnabled: false });
     await openPortfolio(staticPage, errors);
     assert.equal(await staticPage.locator('.case-study').count(), 4);
-    assert.equal(await staticPage.locator('.hero-photograph img').isVisible(), true);
+    assert.equal(await staticPage.locator('.photo-print--front img').isVisible(), true);
     assert.equal(await staticPage.getByRole('button', { name: 'Move the lines' }).count(), 0);
     assert.equal(await staticPage.locator('.district-demo noscript p').isVisible(), true);
     assert.equal(await staticPage.locator('.gallery-grid a').first().getAttribute('href'), 'assets/photos/web/photo-11-campus-light-880.webp');

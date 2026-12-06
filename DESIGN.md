@@ -2,11 +2,11 @@
 
 ## What the opening explains
 
-Binafsha is from Brooklyn and studies business administration and political science at Northeastern. Her work makes questions about places concrete: who a congressional map represents, what Boston’s air sensors report, and what software can do for students. Start with her full name, a short introduction in her voice, an email link under the introduction, and a single direct résumé link in the sticky navigation. Pair it with her own Public Garden photograph. Its caption identifies the place and who took the photograph.
+Binafsha is from Brooklyn and studies business administration and political science at Northeastern. Her work makes questions about places concrete: who a congressional map represents, what Boston’s air sensors report, and what software can do for students. Start with her full name, a short introduction in her voice, an email link under the introduction, and a single direct résumé link in the sticky navigation. Pair the introduction with three photographs from her field observations, arranged as a folding display in perspective. The captions identify the places and credit her photography.
 
 ## Visual direction
 
-Use a light, cool green reading surface, dark pine text, and rust for links and data. Gloock stays on the larger editorial headings. Set the full name and controls in a clear sans-serif. Photography brings the warmth. Use horizontal space and natural photo proportions. Give sections one clear title and let the work provide the visual character.
+Use a light, cool green reading surface, dark pine text, and rust for links and data. Set the opening name and larger editorial headings in Gloock, and use a clear sans-serif for the introduction and controls. Give the opening a warm pool of light drawn from the photographs. The central Public Garden print faces the reader, flanked by prints on different planes. Shadows on the ground make the depth visible even in a still frame. The photos unfold on arrival and the perspective shifts gently with the pointer. On touch, the opening motion settles into a fixed arrangement that leaves scrolling free. Readers who prefer reduced motion get the finished still frame. Keep motion and perspective out of the district comparison so boundaries stay easy to read.
 
 | Color | Value | Use |
 | --- | --- | --- |
