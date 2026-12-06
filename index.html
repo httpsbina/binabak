@@ -8,6 +8,7 @@
   <title>Binafsha Bakhramova</title>
   <link rel="stylesheet" href="assets/app.css">
   <script type="module" src="assets/app.js"></script>
+  <script type="module" src="assets/street-scene.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -27,7 +28,14 @@
   </header>
 
   <main id="main" tabindex="-1">
+    <!-- impeccable-disable-next-line cramped-padding -- Full-bleed canvas and inset foreground content. -->
     <section class="hero" id="home" aria-labelledby="name">
+      <div class="street-view" aria-hidden="true">
+        <img class="street-source" src="assets/photos/web/photo-04-late-sun-880.webp"
+          srcset="assets/photos/web/photo-04-late-sun-480.webp 480w, assets/photos/web/photo-04-late-sun-880.webp 880w"
+          sizes="(max-width: 789px) 100vw, 76vw" width="1349" height="1800" fetchpriority="high" alt="">
+        <canvas class="street-canvas" hidden></canvas>
+      </div>
       <div class="container hero-layout">
         <div class="hero-copy">
           <h1 id="name">Binafsha Bakhramova</h1>
@@ -36,27 +44,11 @@
           <p class="hero-contact"><a href="mailto:bakhramova.b@northeastern.edu">bakhramova.b@northeastern.edu</a></p>
         </div>
 
-        <figure class="hero-photograph">
-          <div class="photo-stage">
-            <div class="photo-sculpture">
-              <div class="photo-print photo-print--left">
-                <img src="assets/photos/web/photo-13-riverside-train-480.webp" width="1206" height="1573"
-                  alt="A green Riverside train rounding a bend through the trees.">
-              </div>
-              <div class="photo-print photo-print--front">
-                <img src="assets/photos/web/photo-08-garden-afternoon-880.webp"
-                  srcset="assets/photos/web/photo-08-garden-afternoon-480.webp 480w, assets/photos/web/photo-08-garden-afternoon-880.webp 880w"
-                  sizes="(max-width: 789px) 54vw, 28vw" width="1350" height="1800" fetchpriority="high"
-                  alt="People sitting beside the lagoon and footbridge at the Public Garden.">
-              </div>
-              <div class="photo-print photo-print--right">
-                <img src="assets/photos/web/photo-04-late-sun-480.webp" width="1349" height="1800"
-                  alt="A Strasbourg street in late sunlight with a cathedral tower in the distance.">
-              </div>
-            </div>
-          </div>
-          <figcaption><span>Riverside line, Boston Public Garden, and Strasbourg. My photographs.</span> <a href="#photos">Field observations</a></figcaption>
-        </figure>
+        <div class="street-caption">
+          <p>Strasbourg, France. From my <a href="#photos">field observations</a>.</p>
+          <p class="street-hint street-hint--pointer">Move your cursor to look around</p>
+          <p class="street-hint street-hint--touch">Drag sideways to look around</p>
+        </div>
       </div>
     </section>
 

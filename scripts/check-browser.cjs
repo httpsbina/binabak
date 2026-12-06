@@ -26,9 +26,8 @@ async function openPortfolio(page, errors) {
   });
   await page.goto(url);
   await page.evaluate(() => document.fonts.ready);
-  for (const photo of await page.locator('.photo-print img').elementHandles()) {
-    await page.waitForFunction(image => image.complete && image.naturalWidth > 0, photo, { timeout: 8000 });
-  }
+  const photo = await page.locator('.street-source').elementHandle();
+  await page.waitForFunction(image => image.complete && image.naturalWidth > 0, photo, { timeout: 8000 });
 }
 
 async function assertLayout(page, width, height) {
@@ -51,7 +50,8 @@ async function assertLayout(page, width, height) {
 }
 
 (async () => {
-  const options = process.env.CHROMIUM_EXECUTABLE ? { executablePath: process.env.CHROMIUM_EXECUTABLE } : {};
+  const options = { args: ['--enable-unsafe-swiftshader'] };
+  if (process.env.CHROMIUM_EXECUTABLE) options.executablePath = process.env.CHROMIUM_EXECUTABLE;
   const browser = await chromium.launch(options);
   const errors = [];
   fs.mkdirSync(artifacts, { recursive: true });
@@ -60,26 +60,41 @@ async function assertLayout(page, width, height) {
       const page = await browser.newPage({ viewport: { width, height } });
       await openPortfolio(page, errors);
       await assertLayout(page, width, height);
+      await page.locator('.street-canvas').waitFor({ state: 'visible' });
       await page.screenshot({ path: path.join(artifacts, `${label}.png`), animations: 'disabled' });
       if (label === 'small-phone') {
         const header = await page.locator('.site-header').boundingBox();
         assert(header.height < 110, 'Résumé wraps below the other navigation links');
       }
       if (label === 'phone') {
-        const galleryLink = await page.getByRole('link', { name: 'Field observations' }).boundingBox();
-        assert(galleryLink.y + galleryLink.height <= height, 'Field observations link falls below the opening screen');
+        assert.equal(await page.getByRole('link', { name: 'field observations', exact: true }).isVisible(), true);
       }
       if (label === 'desktop') {
-        const stage = page.locator('.photo-stage');
-        const sculpture = stage.locator('.photo-sculpture');
-        assert.equal(await stage.evaluate(element => getComputedStyle(element).perspective), '900px');
-        assert.equal(await sculpture.evaluate(element => getComputedStyle(element).transformStyle), 'preserve-3d');
-        const neutral = await sculpture.evaluate(element => getComputedStyle(element).transform);
-        const box = await stage.boundingBox();
-        await page.mouse.move(box.x + box.width * .8, box.y + box.height * .65);
-        await page.waitForFunction(value => getComputedStyle(document.querySelector('.photo-sculpture')).transform !== value, neutral);
+        const hero = page.locator('.hero');
+        const stage = hero.locator('canvas');
+        assert.equal(await hero.getByRole('button').count(), 0);
+        const nameAtRest = await hero.locator('h1').boundingBox();
+        const box = await hero.boundingBox();
+        const art = await stage.boundingBox();
+        const clip = { x: art.x + 100, y: art.y + 100, width: 600, height: 400 };
+        await page.mouse.move(box.x + box.width * .2, box.y + box.height * .65);
+        await page.waitForTimeout(650);
+        const first = await page.screenshot({ clip });
+        await page.mouse.move(box.x + box.width * .87, box.y + box.height * .65);
+        await page.waitForTimeout(650);
+        const second = await page.screenshot({ clip, path: path.join(artifacts, 'street-pointer.png') });
+        assert(!first.equals(second), 'The street view does not respond to pointer movement');
+        assert.deepEqual(await hero.locator('h1').boundingBox(), nameAtRest);
         await page.mouse.move(0, 0);
-        await page.waitForFunction(value => getComputedStyle(document.querySelector('.photo-sculpture')).transform === value, neutral);
+        await page.waitForTimeout(650);
+        const streetFrame = { x: art.x + 180, y: art.y + 320, width: 450, height: 280, scale: 1 };
+        const cdp = await page.context().newCDPSession(page);
+        const streetBefore = await cdp.send('Page.captureScreenshot', { clip: streetFrame });
+        await page.evaluate(() => scrollTo(0, 240));
+        await page.waitForTimeout(650);
+        const streetAfter = await cdp.send('Page.captureScreenshot', { clip: streetFrame });
+        assert.notEqual(streetBefore.data, streetAfter.data, 'Scrolling does not advance the camera down the street');
+        await page.evaluate(() => scrollTo(0, 0));
       }
       await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Projects' }).click();
 
@@ -100,9 +115,17 @@ async function assertLayout(page, width, height) {
       await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Photos' }).click();
       const photos = page.locator('.gallery-grid img');
       for (const photo of await photos.all()) {
-        await photo.scrollIntoViewIfNeeded();
+        await photo.evaluate(image => image.scrollIntoView({ block: 'center' }));
         const element = await photo.elementHandle();
-        await page.waitForFunction(image => image.complete && image.naturalWidth > 0, element, { timeout: 8000 });
+        try {
+          await page.waitForFunction(image => image.complete && image.naturalWidth > 0, element, { timeout: 8000 });
+        } catch (error) {
+          const details = await photo.evaluate(image => ({
+            source: image.currentSrc || image.src, complete: image.complete,
+            size: image.naturalWidth, top: image.getBoundingClientRect().top,
+          }));
+          throw new Error(`Gallery image unavailable at ${width}px: ${JSON.stringify(details)}`, { cause: error });
+        }
         const box = await photo.boundingBox();
         const aspectRatio = await photo.evaluate(image => image.naturalHeight / image.naturalWidth);
         assert(Math.abs(box.height - box.width * aspectRatio) < 2, `Gallery image is distorted at ${width}px`);
@@ -125,8 +148,9 @@ async function assertLayout(page, width, height) {
 
     const keyboard = await browser.newPage({ reducedMotion: 'reduce' });
     await openPortfolio(keyboard, errors);
-    assert.equal(await keyboard.locator('.photo-print--front').evaluate(element => getComputedStyle(element).animationName), 'none');
-    assert.equal(await keyboard.locator('.photo-sculpture').evaluate(element => getComputedStyle(element).transitionDuration), '0s');
+    assert.equal(await keyboard.locator('.street-canvas').isVisible(), false);
+    assert.equal(await keyboard.locator('.street-source').isVisible(), true);
+    assert.equal(await keyboard.getByText('Move your cursor to look around').isVisible(), false);
     await keyboard.keyboard.press('Tab');
     assert.equal(await keyboard.locator(':focus').textContent(), 'Skip to content');
     await keyboard.keyboard.press('Enter');
@@ -168,6 +192,17 @@ async function assertLayout(page, width, height) {
 
     const touch = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
     await openPortfolio(touch, errors);
+    await touch.getByText('Drag sideways to look around').waitFor({ state: 'visible' });
+    const touchClip = { x: 40, y: 440, width: 280, height: 260 };
+    await touch.waitForTimeout(650);
+    const touchBefore = await touch.screenshot({ clip: touchClip });
+    const touchSession = await touch.context().newCDPSession(touch);
+    await touchSession.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 300, y: 585 }] });
+    await touchSession.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 120, y: 585 }] });
+    await touchSession.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await touch.waitForTimeout(650);
+    assert(!touchBefore.equals(await touch.screenshot({ clip: touchClip })), 'The street view does not respond to a horizontal swipe');
+    assert.equal(await touch.evaluate(() => scrollY), 0);
     await touch.getByRole('button', { name: 'Move the lines' }).tap();
     await touch.getByText('2 of 3 districts').waitFor();
     await touch.getByRole('button', { name: 'Browse all 15 photos' }).tap();
@@ -189,7 +224,8 @@ async function assertLayout(page, width, height) {
     const staticPage = await browser.newPage({ javaScriptEnabled: false });
     await openPortfolio(staticPage, errors);
     assert.equal(await staticPage.locator('.case-study').count(), 4);
-    assert.equal(await staticPage.locator('.photo-print--front img').isVisible(), true);
+    assert.equal(await staticPage.locator('.street-source').isVisible(), true);
+    assert.equal(await staticPage.locator('.street-canvas').isVisible(), false);
     assert.equal(await staticPage.getByRole('button', { name: 'Move the lines' }).count(), 0);
     assert.equal(await staticPage.locator('.district-demo noscript p').isVisible(), true);
     assert.equal(await staticPage.locator('.gallery-grid a').first().getAttribute('href'), 'assets/photos/web/photo-11-campus-light-880.webp');

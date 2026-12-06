@@ -1,26 +1,6 @@
 import './district-demo.js';
 import './photo-viewer.js';
 
-const photoStage = document.querySelector('.photo-stage');
-const photoSculpture = document.querySelector('.photo-sculpture');
-const photoMotion = matchMedia('(any-pointer: fine) and (prefers-reduced-motion: no-preference)');
-
-function resetPhotoPerspective() {
-  photoSculpture.style.removeProperty('--photo-pitch');
-  photoSculpture.style.removeProperty('--photo-yaw');
-}
-
-photoStage.addEventListener('pointermove', event => {
-  if (!photoMotion.matches || event.pointerType === 'touch') return;
-  const bounds = photoStage.getBoundingClientRect();
-  const across = (event.clientX - bounds.left) / bounds.width - .5;
-  const down = (event.clientY - bounds.top) / bounds.height - .5;
-  photoSculpture.style.setProperty('--photo-pitch', `${-5 - down * 22}deg`);
-  photoSculpture.style.setProperty('--photo-yaw', `${-9 + across * 36}deg`);
-});
-photoStage.addEventListener('pointerleave', resetPhotoPerspective);
-photoMotion.addEventListener('change', resetPhotoPerspective);
-
 const legacyRoutes = new Map([
   ['#resume', '#contact'],
   ['#resume/overview', '#contact'],
