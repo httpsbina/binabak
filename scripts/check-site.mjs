@@ -20,8 +20,8 @@ for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) {
 }
 assert.equal(Array.from(html.matchAll(/<article class="case-study"/g)).length, 4);
 assert.match(html, /id="district-map"/);
-assert.ok(localAssets.has('assets/atlas/terrain-desktop.webp'));
-assert.ok(localAssets.has('assets/atlas/terrain-mobile.webp'));
+assert.ok(localAssets.has('assets/atlas/geometry.svg'));
+assert.ok(!/Selected work|Plate \d+/i.test(html));
 assert.ok(html.includes('mailto:bakhramova.b@northeastern.edu'));
 assert.ok(html.includes('href="assets/resume.pdf" download'));
 assert.ok(!html.includes('[CHECK]'));
