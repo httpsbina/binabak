@@ -129,18 +129,33 @@ async function assertLayout(page, width, height) {
           await page.evaluate(() => scrollTo(0, 0));
           await page.screenshot({ path: path.join(artifacts, `${id}-${label}.png`) });
         }
+        if (id === 'common-senses' && label === 'desktop') {
+          await page.keyboard.press('Tab');
+          const mapLink = page.getByRole('link', { name: 'Open the Blue Hill Avenue demo map' });
+          await mapLink.focus();
+          const focus = await mapLink.evaluate(link => ({
+            mapLayer: Number(getComputedStyle(link).zIndex) || 0,
+            textLayer: Number(getComputedStyle(document.querySelector('.case-meta')).zIndex),
+            captionOutline: getComputedStyle(link.querySelector('figcaption')).outlineStyle,
+          }));
+          assert(focus.mapLayer < focus.textLayer, 'Focusing the map obscures the case-study introduction');
+          assert.equal(focus.captionOutline, 'solid');
+        }
         await page.getByRole('navigation', { name: 'More projects' }).getByRole('link', { name: 'All projects' }).click();
         await page.waitForURL(new URL('#projects', url).href);
       }
 
       await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'About' }).click();
-      assert.equal(await page.getByRole('heading', { name: 'Brooklyn to Boston' }).isVisible(), true);
+      assert.equal(await page.getByRole('heading', { name: 'About', exact: true }).isVisible(), true);
       if (label === 'desktop' || label === 'phone') {
         const image = await page.locator('.about-photo img').elementHandle();
         await page.waitForFunction(photo => photo.complete && photo.naturalWidth > 0, image);
+        await image.evaluate(photo => photo.decode());
         await page.screenshot({ path: path.join(artifacts, `about-${label}.png`) });
       }
       await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Photos' }).click();
+      const cityPhoto = page.getByRole('link', { name: 'Open full photograph: City through leaves' });
+      assert.equal(await cityPhoto.locator('.observation-data').textContent(), 'Boston');
       if (label === 'desktop' || label === 'phone') {
         const image = await page.locator('.gallery-grid img').first().elementHandle();
         await page.waitForFunction(photo => photo.complete && photo.naturalWidth > 0, image);
