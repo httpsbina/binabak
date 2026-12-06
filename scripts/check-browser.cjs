@@ -97,22 +97,55 @@ async function assertLayout(page, width, height) {
         await page.evaluate(() => scrollTo(0, 0));
       }
       await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Projects' }).click();
+      if (label === 'desktop' || label === 'phone') {
+        await page.screenshot({ path: path.join(artifacts, `projects-${label}.png`) });
+      }
 
       for (const id of projects) {
-        await page.locator(`.project-jumps a[href="#${id}"]`).click();
-        const target = await page.locator(`#${id}`).boundingBox();
-        const header = await page.locator('.site-header').boundingBox();
-        assert(target.y >= header.height - 1, `Sticky header covers ${id}`);
+        await page.locator(`.project-entry a[href="projects/${id}/"]`).click();
+        await page.waitForURL(new URL(`projects/${id}/`, url).href);
+        await page.evaluate(() => document.fonts.ready);
+        assert.equal(await page.locator('h1').count(), 1);
+        const brokenTitleWords = await page.locator('h1').evaluate(heading => {
+          const text = heading.firstChild;
+          const range = document.createRange();
+          return [...text.textContent.matchAll(/\p{L}+/gu)].filter(word => {
+            range.setStart(text, word.index);
+            range.setEnd(text, word.index + word[0].length);
+            return range.getClientRects().length > 1;
+          }).map(word => word[0]);
+        });
+        assert.deepEqual(brokenTitleWords, [], `${id} breaks a title word at ${width}px`);
+        assert(await page.locator('html').evaluate(element => element.scrollWidth) <= width, `${id} overflows at ${width}px`);
+        assert.equal(await page.getByRole('link', { name: 'Résumé (PDF)', exact: true }).count(), 1);
+        assert(!await page.locator('.street-canvas').count());
         const screens = page.locator(`#${id} .project-screen img`);
         for (const screen of await screens.all()) {
           await screen.scrollIntoViewIfNeeded();
           const element = await screen.elementHandle();
           await page.waitForFunction(image => image.complete && image.naturalWidth > 0, element, { timeout: 8000 });
         }
-        await page.goBack();
+        if (label === 'desktop' || label === 'phone') {
+          await page.evaluate(() => scrollTo(0, 0));
+          await page.screenshot({ path: path.join(artifacts, `${id}-${label}.png`) });
+        }
+        await page.getByRole('navigation', { name: 'More projects' }).getByRole('link', { name: 'All projects' }).click();
+        await page.waitForURL(new URL('#projects', url).href);
       }
 
+      await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'About' }).click();
+      assert.equal(await page.getByRole('heading', { name: 'Brooklyn to Boston' }).isVisible(), true);
+      if (label === 'desktop' || label === 'phone') {
+        const image = await page.locator('.about-photo img').elementHandle();
+        await page.waitForFunction(photo => photo.complete && photo.naturalWidth > 0, image);
+        await page.screenshot({ path: path.join(artifacts, `about-${label}.png`) });
+      }
       await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Photos' }).click();
+      if (label === 'desktop' || label === 'phone') {
+        const image = await page.locator('.gallery-grid img').first().elementHandle();
+        await page.waitForFunction(photo => photo.complete && photo.naturalWidth > 0, image);
+        await page.screenshot({ path: path.join(artifacts, `observations-${label}.png`) });
+      }
       const photos = page.locator('.gallery-grid img');
       for (const photo of await photos.all()) {
         await photo.evaluate(image => image.scrollIntoView({ block: 'center' }));
@@ -155,11 +188,15 @@ async function assertLayout(page, width, height) {
     assert.equal(await keyboard.locator(':focus').textContent(), 'Skip to content');
     await keyboard.keyboard.press('Enter');
     assert.equal(await keyboard.locator(':focus').getAttribute('id'), 'main');
+    await keyboard.goto(new URL('#gerrymander-detector', url).href);
+    await keyboard.waitForURL('**/projects/gerrymander-detector/');
     const example = keyboard.locator('.district-demo');
     const moveLines = example.getByRole('button', { name: 'Move the lines' });
     await moveLines.focus();
     const tokens = await example.locator('[data-group]').evaluateAll(voters => voters.map(voter => voter.outerHTML));
     assert.equal(tokens.length, 36);
+    assert.equal(await example.locator('#vote-map').evaluate(map => getComputedStyle(map).transform), 'none');
+    assert.equal(await example.getByRole('button').count(), 1);
     await keyboard.keyboard.press('Enter');
     await example.getByText('2 of 3 districts').waitFor();
     assert.equal(await example.locator('[data-layout="horizontal"]').isVisible(), true);
@@ -168,27 +205,29 @@ async function assertLayout(page, width, height) {
     await example.getByText('1 of 3 districts').waitFor();
     assert.equal(await example.locator('[data-layout="vertical"]').isVisible(), true);
 
-    await keyboard.locator('#photos').evaluate(section => section.scrollIntoView());
+    await keyboard.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Photos' }).click();
     await keyboard.waitForFunction(() => document.querySelector('a[href="#photos"][aria-current="location"]'));
     const photo = keyboard.locator('.gallery-grid a').first();
     await photo.focus();
     await keyboard.keyboard.press('Enter');
     const viewer = keyboard.locator('.photo-viewer');
     await viewer.locator('img').waitFor({ state: 'visible' });
-    assert.equal(await viewer.getByRole('heading').textContent(), 'Campus light');
+    assert.equal(await viewer.getByRole('heading').textContent(), 'Riverside train');
     const frame = await viewer.locator('.viewer-picture').boundingBox();
     const photograph = await viewer.locator('img').boundingBox();
     assert.equal(photograph.height, frame.height);
     assert.equal(await viewer.locator('img').evaluate(image => getComputedStyle(image).objectFit), 'contain');
     await keyboard.keyboard.press('ArrowRight');
-    await viewer.getByRole('heading', { name: 'Riverside train' }).waitFor();
+    await viewer.getByRole('heading', { name: 'Garden afternoon' }).waitFor();
     await viewer.locator('img').waitFor({ state: 'visible' });
     await keyboard.keyboard.press('ArrowLeft');
-    await viewer.getByRole('heading', { name: 'Campus light' }).waitFor();
+    await viewer.getByRole('heading', { name: 'Riverside train' }).waitFor();
     await keyboard.keyboard.press('Escape');
     await keyboard.waitForFunction(() => document.activeElement === document.querySelector('.gallery-grid a'));
     await keyboard.goto(new URL('#resume/product', url).href);
-    await keyboard.waitForURL('**/#husky-marketplace');
+    await keyboard.waitForURL('**/projects/husky-marketplace/');
+    await keyboard.getByRole('navigation', { name: 'More projects' }).getByRole('link', { name: /Next project/ }).click();
+    await keyboard.waitForURL('**/projects/gerrymander-detector/');
 
     const touch = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
     await openPortfolio(touch, errors);
@@ -203,36 +242,40 @@ async function assertLayout(page, width, height) {
     await touch.waitForTimeout(650);
     assert(!touchBefore.equals(await touch.screenshot({ clip: touchClip })), 'The street view does not respond to a horizontal swipe');
     assert.equal(await touch.evaluate(() => scrollY), 0);
+    await touch.goto(new URL('projects/gerrymander-detector/', url).href);
     await touch.getByRole('button', { name: 'Move the lines' }).tap();
     await touch.getByText('2 of 3 districts').waitFor();
-    await touch.getByRole('button', { name: 'Browse all 15 photos' }).tap();
+    await touch.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Photos' }).tap();
+    await touch.getByRole('link', { name: 'Open full photograph: Riverside train' }).tap();
     const touchViewer = touch.locator('.photo-viewer');
     await touchViewer.locator('img').waitFor({ state: 'visible' });
-    await touchViewer.locator('.viewer-picture').evaluate(picture => {
-      const gesture = (event, x) => {
-        const touch = new Touch({ identifier: 1, target: picture, clientX: x, clientY: 180 });
-        picture.dispatchEvent(new TouchEvent(event, {
-          bubbles: true, touches: event === 'touchstart' ? [touch] : [], changedTouches: [touch],
-        }));
-      };
-      gesture('touchstart', 270);
-      gesture('touchend', 130);
-    });
-    await touchViewer.getByRole('heading', { name: 'Riverside train' }).waitFor();
+    const viewerPicture = await touchViewer.locator('.viewer-picture').boundingBox();
+    const swipeY = viewerPicture.y + viewerPicture.height / 2;
+    const swipeX = viewerPicture.x + viewerPicture.width * .8;
+    await touchSession.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: swipeX, y: swipeY }] });
+    for (const offset of [40, 90, 150, 210]) {
+      await touchSession.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: swipeX - offset, y: swipeY }] });
+    }
+    await touchSession.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await touchViewer.getByRole('heading', { name: 'Garden afternoon' }).waitFor();
     await touch.close();
 
     const staticPage = await browser.newPage({ javaScriptEnabled: false });
     await openPortfolio(staticPage, errors);
-    assert.equal(await staticPage.locator('.case-study').count(), 4);
+    assert.equal(await staticPage.locator('.project-entry').count(), 4);
     assert.equal(await staticPage.locator('.street-source').isVisible(), true);
     assert.equal(await staticPage.locator('.street-canvas').isVisible(), false);
     assert.equal(await staticPage.getByRole('button', { name: 'Move the lines' }).count(), 0);
-    assert.equal(await staticPage.locator('.district-demo noscript p').isVisible(), true);
-    assert.equal(await staticPage.locator('.gallery-grid a').first().getAttribute('href'), 'assets/photos/web/photo-11-campus-light-880.webp');
+    assert.equal(await staticPage.locator('.gallery-grid a').first().getAttribute('href'), 'assets/photos/web/photo-13-riverside-train-880.webp');
     assert.equal(await staticPage.getByRole('link', { name: 'Résumé (PDF)', exact: true }).getAttribute('href'), 'assets/resume.pdf');
     const response = await staticPage.request.get(new URL('assets/resume.pdf', url).href);
     assert.equal(response.status(), 200);
     assert.match(response.headers()['content-type'], /application\/pdf/);
+    await staticPage.goto(new URL('#gerrymander-detector', url).href);
+    await staticPage.locator('#gerrymander-detector a').click();
+    await staticPage.waitForURL('**/projects/gerrymander-detector/');
+    assert.equal(await staticPage.locator('.district-demo noscript p').isVisible(), true);
+    assert.equal(await staticPage.getByRole('button', { name: 'Move the lines' }).count(), 0);
     assert.deepEqual(errors, []);
     console.log(`Passed layout, navigation, photos and résumé access at ${viewports.length} widths. Keyboard, reduced motion and no-JavaScript checks passed.`);
     console.log(`Screenshots: ${artifacts}`);

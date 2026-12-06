@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#edf0e8">
+  <meta name="description" content="Testing whether a congressional map is unusual. A project by Binafsha Bakhramova.">
+  <title>Gerrymander Detector | Binafsha Bakhramova</title>
+  <link rel="stylesheet" href="../../assets/app.css?v=fc7fe281b2">
+  <script type="module" src="../../assets/district-demo.js?v=93d9c2a2c7"></script>
+</head>
+<body class="project-page">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="wordmark" href="../../" aria-label="Binafsha Bakhramova, home">Binafsha Bakhramova</a>
+      <nav aria-label="Main navigation">
+        <div class="section-links">
+          <a href="../../#projects" aria-current="true">Projects</a>
+          <a href="../../#about">About</a>
+          <a href="../../#photos">Photos</a>
+          <a href="../../#contact">Contact</a>
+        </div>
+        <a class="header-resume" href="../../assets/resume.pdf" aria-label="Résumé (PDF)">Résumé</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="case-study" id="gerrymander-detector" aria-labelledby="gerrymander-title">
+      <div class="case-opening case-opening--districts">
+        <div class="container case-opening-layout">
+          <header class="case-meta">
+            <h1 id="gerrymander-title">Gerrymander Detector</h1>
+            <p class="case-proof">I built a way to test how unusual a congressional map is.</p>
+          </header>
+          <section class="district-demo" aria-labelledby="demo-title">
+            <div class="demo-copy">
+              <h2 id="demo-title">Can the same voters get a different result?</h2>
+              <p>These 36 voters are fictional. Can orange win another district if you move the lines?</p>
+            </div>
+            <figure class="demo-figure">
+              <svg id="vote-map" viewBox="0 0 321 321" width="321" height="321" role="img"
+                aria-label="Thirty-six voters split into three vertical districts. Orange wins one district.">
+                <rect x="13" y="13" width="294" height="294" rx="2" class="demo-ground"/>
+                <path d="M62 13v294M111 13v294M160 13v294M209 13v294M258 13v294M13 62h294M13 111h294M13 160h294M13 209h294M13 258h294" class="demo-grid"/>
+                <g class="demo-voters">
+                  <circle cx="38" cy="38" r="8" data-group="O" data-row="0" data-col="0"/>
+                  <circle cx="87" cy="38" r="8" data-group="O" data-row="0" data-col="1"/>
+                  <rect x="129" y="31" width="14" height="14" rx="2" data-group="T" data-row="0" data-col="2"/>
+                  <circle cx="185" cy="38" r="8" data-group="O" data-row="0" data-col="3"/>
+                  <rect x="227" y="31" width="14" height="14" rx="2" data-group="T" data-row="0" data-col="4"/>
+                  <circle cx="283" cy="38" r="8" data-group="O" data-row="0" data-col="5"/>
+                  <rect x="31" y="80" width="14" height="14" rx="2" data-group="T" data-row="1" data-col="0"/>
+                  <circle cx="87" cy="87" r="8" data-group="O" data-row="1" data-col="1"/>
+                  <circle cx="136" cy="87" r="8" data-group="O" data-row="1" data-col="2"/>
+                  <rect x="178" y="80" width="14" height="14" rx="2" data-group="T" data-row="1" data-col="3"/>
+                  <circle cx="234" cy="87" r="8" data-group="O" data-row="1" data-col="4"/>
+                  <rect x="276" y="80" width="14" height="14" rx="2" data-group="T" data-row="1" data-col="5"/>
+                  <circle cx="38" cy="136" r="8" data-group="O" data-row="2" data-col="0"/>
+                  <circle cx="87" cy="136" r="8" data-group="O" data-row="2" data-col="1"/>
+                  <circle cx="136" cy="136" r="8" data-group="O" data-row="2" data-col="2"/>
+                  <rect x="178" y="129" width="14" height="14" rx="2" data-group="T" data-row="2" data-col="3"/>
+                  <rect x="227" y="129" width="14" height="14" rx="2" data-group="T" data-row="2" data-col="4"/>
+                  <circle cx="283" cy="136" r="8" data-group="O" data-row="2" data-col="5"/>
+                  <circle cx="38" cy="185" r="8" data-group="O" data-row="3" data-col="0"/>
+                  <rect x="80" y="178" width="14" height="14" rx="2" data-group="T" data-row="3" data-col="1"/>
+                  <rect x="129" y="178" width="14" height="14" rx="2" data-group="T" data-row="3" data-col="2"/>
+                  <circle cx="185" cy="185" r="8" data-group="O" data-row="3" data-col="3"/>
+                  <circle cx="234" cy="185" r="8" data-group="O" data-row="3" data-col="4"/>
+                  <rect x="276" y="178" width="14" height="14" rx="2" data-group="T" data-row="3" data-col="5"/>
+                  <circle cx="38" cy="234" r="8" data-group="O" data-row="4" data-col="0"/>
+                  <rect x="80" y="227" width="14" height="14" rx="2" data-group="T" data-row="4" data-col="1"/>
+                  <circle cx="136" cy="234" r="8" data-group="O" data-row="4" data-col="2"/>
+                  <rect x="178" y="227" width="14" height="14" rx="2" data-group="T" data-row="4" data-col="3"/>
+                  <rect x="227" y="227" width="14" height="14" rx="2" data-group="T" data-row="4" data-col="4"/>
+                  <circle cx="283" cy="234" r="8" data-group="O" data-row="4" data-col="5"/>
+                  <rect x="31" y="276" width="14" height="14" rx="2" data-group="T" data-row="5" data-col="0"/>
+                  <circle cx="87" cy="283" r="8" data-group="O" data-row="5" data-col="1"/>
+                  <rect x="129" y="276" width="14" height="14" rx="2" data-group="T" data-row="5" data-col="2"/>
+                  <rect x="178" y="276" width="14" height="14" rx="2" data-group="T" data-row="5" data-col="3"/>
+                  <rect x="227" y="276" width="14" height="14" rx="2" data-group="T" data-row="5" data-col="4"/>
+                  <rect x="276" y="276" width="14" height="14" rx="2" data-group="T" data-row="5" data-col="5"/>
+                </g>
+                <path d="M13 13h294v294H13z M111 13v294 M209 13v294" class="demo-lines" data-layout="vertical"/>
+                <path d="M13 13h294v294H13z M13 111h294 M13 209h294" class="demo-lines" data-layout="horizontal" hidden/>
+              </svg>
+              <figcaption><span class="vote-key orange">Orange voters</span><span class="vote-key teal">Teal voters</span></figcaption>
+            </figure>
+            <div class="demo-controls">
+              <p class="demo-result" aria-live="polite">The orange group wins <strong>1 of 3 districts</strong>.</p>
+              <button class="demo-toggle" type="button" aria-controls="vote-map" hidden>Move the lines</button>
+              <noscript><p>With horizontal districts, the orange group wins two districts. All the voters stay in the same places.</p></noscript>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div class="container case-reading">
+        <div class="case-body">
+          <p class="case-proof">The enacted 2025 Texas map produced eight Democratic-majority districts under modeled 2024 presidential votes. The average in my simulations was 12.86.</p>
+          <p>I built a Python pipeline to test how unusual an enacted congressional map is. With my advisor, Dr. Eric Gerber, I compared mid-decade redraws in Texas and North Carolina with simulated maps that follow the same population and contiguity rules.</p>
+          <div class="case-credit">
+            <p>Independent researcher and PEAK Summit Fellow<br>August 2026 to present</p>
+            <p>Python, GerryChain, GeoPandas, NetworkX</p>
+            <a href="https://github.com/httpsbina/gerrymander-detector">Source code on GitHub</a>
+          </div>
+          <h2>How I built it</h2>
+          <p>The pipeline uses Markov chain Monte Carlo to generate maps without partisan voting data, then scores those maps using election returns. I reconciled Census and election totals across more than 668,000 Texas Census blocks and 9,700 precincts. I used exact block assignments, checked for duplicates, and ran convergence diagnostics across independent chains.</p>
+          <h2>What the comparisons showed</h2>
+          <p>Only 76 of 556,000 Texas simulation draws produced eight districts or fewer. For North Carolina, the 2023 and 2025 plans each produced three Democratic-majority districts against a simulated average of 5.32 across 135,000 maps.</p>
+          <p>I received the PEAK Summit Fellowship for this research and am scheduled to present at Northeastern’s RISE Expo in spring 2027.</p>
+        </div>
+        <div class="case-evidence">
+          <figure class="project-screen primary-screen">
+            <a class="screen-link" href="https://httpsbina.github.io/gerrymander-detector/" aria-label="Open the Gerrymander Detector dashboard"><img src="../../assets/projects/screens/districting-1200.webp" srcset="../../assets/projects/screens/districting-680.webp 680w, ../../assets/projects/screens/districting-1200.webp 1200w"
+              sizes="(max-width: 789px) 92vw, 58vw" width="1200" height="833" loading="lazy" decoding="async" alt="Gerrymander Detector dashboard with Texas and North Carolina highlighted on a United States map."></a>
+            <figcaption>The public redistricting dashboard</figcaption>
+          </figure>
+          <figure class="comparison" aria-labelledby="comparison-title">
+            <figcaption id="comparison-title">Democratic-majority districts</figcaption>
+            <p class="figure-note">Texas’s 2025 map, using 2024 presidential votes</p>
+            <div class="chart">
+              <div class="chart-row enacted"><span>Enacted map</span><div class="chart-track"><span class="chart-bar" style="--value: 8"></span><strong>8</strong></div></div>
+              <div class="chart-row simulated"><span>Simulated average</span><div class="chart-track"><span class="chart-bar" style="--value: 12.86"></span><strong>12.86</strong></div></div>
+              <div class="chart-axis" aria-hidden="true"><span>0</span><span>4</span><span>8</span><span>12</span><span>16</span></div>
+            </div>
+            <p class="figure-note">556,000 simulated maps used in the comparison</p>
+          </figure>
+        </div>
+      </div>
+    </article>
+    <nav class="container case-continuation" aria-label="More projects">
+      <a href="../../#projects">All projects</a>
+      <a href="../common-senses/"><span>Next project</span>Common SENSES</a>
+    </nav>
+  </main>
+  <footer class="case-footer">
+    <div class="container">
+      <a href="../../">Binafsha Bakhramova</a>
+      <a href="mailto:bakhramova.b@northeastern.edu">bakhramova.b@northeastern.edu</a>
+    </div>
+  </footer>
+</body>
+</html>

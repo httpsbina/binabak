@@ -11,17 +11,21 @@ Use a light, cool green reading surface, dark pine text, and rust for links and 
 | Color | Value | Use |
 | --- | --- | --- |
 | Paper green | `#edf0e8` | Opening and pages |
-| Pine ink | `#1d2924` | Text and gallery background |
-| Mist | `#e1e7dc` | About and experiment |
+| Pine ink | `#1d2924` | Text, home opening, and Boston section |
+| Mist | `#e1e7dc` | Data figures and experiment |
 | Cedar | `#6b3528` | Links and accents |
 | Bay | `#1d5a61` | One fictional voting group |
 
 ## Projects
 
-Each project opens with a plain description of Binafsha’s contribution and the question it helps answer. Keep the real screenshots, research figures, and methods available in the case studies. Use location names, useful image captions, and ordinary-size text. Preserve the existing project links and section anchors.
+The homepage projects index links directly to four standalone case studies. Give each page a different opening built around a piece of the work. Gerrymander Detector opens with the flat voting experiment, Common SENSES with the Blue Hill Avenue sensor map, EU Labor-Market Modeling with the data and validation periods, and Husky Marketplace with two views of the product. The dark opening colors come from map ink, Boston’s sensor map, statistical tables, and the marketplace respectively. Use Gloock for the project names and the shared light reading surface for methods and results. Keep the original links and project evidence. Past homepage anchor links lead to the corresponding case study, with a visible project link at each anchor when JavaScript is unavailable.
 
 The redistricting example belongs with Gerrymander Detector. The reader sees 36 fictional voters split into two groups and three equal districts. The button changes the boundaries once and shows the resulting district wins. Switching back is the same button. Fixed voter marks and the comparison sentence make it clear what the movement actually changes. The example illustrates the idea behind the real project. It uses no Texas election data and does not reproduce the study’s sampling algorithm.
 
+## About
+
+Set Binafsha’s account of Brooklyn and Boston beside her Public Garden photograph. Keep the biography and distinguish education, upcoming work, recognition, and languages as a short record beside it. The picture and its caption show a place she observes.
+
 ## Field observations
 
-Keep the name and let the photographs carry the section. Show verified places and dates in captions. Provide a single browse button and a full-frame viewer with Previous, Next, arrow keys, and swipe. The viewer returns focus to the photo or button that opened it. Without JavaScript, links open the original image views and the district example explains both outcomes in plain text.
+Treat the section as a series of photographic walks through Boston, streets and gardens, and the coast. Let a wide or tall photograph set the rhythm of each group and retain the full framing. Show verified places and dates in captions. Open the full-frame viewer directly from any photograph, with Previous, Next, arrow keys, and swipe available inside. The viewer returns focus to the photograph that opened it. Without JavaScript, the photograph links open the image and the district example explains both outcomes in plain text.

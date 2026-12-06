@@ -1,6 +1,3 @@
-import './district-demo.js';
-import './photo-viewer.js';
-
 const legacyRoutes = new Map([
   ['#resume', '#contact'],
   ['#resume/overview', '#contact'],
@@ -12,6 +9,10 @@ const legacyRoutes = new Map([
   ['#calendar', '#projects'],
   ['#mail', '#contact'],
 ]);
+
+const projectRoutes = new Map(Array.from(document.querySelectorAll('.project-entry'), entry => [
+  `#${entry.id}`, entry.querySelector('.project-entry-link').href,
+]));
 
 const header = document.querySelector('.site-header');
 const navigation = Array.from(document.querySelectorAll('.section-links a'), link => ({
@@ -27,11 +28,15 @@ function updateHash() {
   const previousRoute = legacyRoutes.get(hash)
     ?? (hash.startsWith('#photos/') ? '#photos' : null)
     ?? (hash.startsWith('#mail/') ? '#contact' : null);
+  const project = projectRoutes.get(previousRoute ?? hash);
+  if (project) {
+    location.replace(project);
+    return;
+  }
   if (previousRoute) {
     history.replaceState(null, '', previousRoute);
     document.getElementById(previousRoute.slice(1))?.scrollIntoView();
   }
-
 }
 
 let scrollFrame;

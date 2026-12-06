@@ -6,9 +6,10 @@
   <meta name="theme-color" content="#edf0e8">
   <meta name="description" content="Binafsha Bakhramova, Northeastern student working on redistricting research, urban data, and software. Projects, résumé, and photography.">
   <title>Binafsha Bakhramova</title>
-  <link rel="stylesheet" href="assets/app.css">
-  <script type="module" src="assets/app.js"></script>
-  <script type="module" src="assets/street-scene.js"></script>
+  <link rel="stylesheet" href="assets/app.css?v=fc7fe281b2">
+  <script type="module" src="assets/app.js?v=597e924884"></script>
+  <script type="module" src="assets/photo-viewer.js?v=869150a80f"></script>
+  <script type="module" src="assets/street-scene.js?v=a2981c1717"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -52,207 +53,54 @@
       </div>
     </section>
 
-    <section class="container work" id="projects" aria-label="Projects">
-      <nav class="project-jumps" aria-label="Project links">
-        <a href="#gerrymander-detector"><strong>Gerrymander Detector</strong><span>Testing whether a congressional map is unusual</span></a>
-        <a href="#common-senses"><strong>Common SENSES</strong><span>Checking what Boston’s air sensors report</span></a>
-        <a href="#tbca"><strong>EU Labor-Market Modeling</strong><span>Forecasting employment across Europe</span></a>
-        <a href="#husky-marketplace"><strong>Husky Marketplace</strong><span>Building a campus resale site</span></a>
-      </nav>
-      <article class="case-study" id="gerrymander-detector" aria-labelledby="gerrymander-title">
-        <header class="case-meta">
-          <h2 id="gerrymander-title">Gerrymander Detector</h2>
-          <p class="case-proof">I built a way to test how unusual a congressional map is.</p>
-          <p>Independent researcher and PEAK Summit Fellow<br>August 2026 to present</p>
-          <p class="tools">Python, GerryChain, GeoPandas, NetworkX</p>
-          <a class="text-link" href="https://github.com/httpsbina/gerrymander-detector">Source code on GitHub</a>
-        </header>
-        <section class="district-demo" aria-labelledby="demo-title">
-          <div class="demo-copy">
-            <h3 id="demo-title">Can the same voters get a different result?</h3>
-            <p>Each dot or square is a voter. Can orange win another district if you move the lines?</p>
-            <p class="demo-result" aria-live="polite">The orange group wins <strong>1 of 3 districts</strong>.</p>
-            <button class="demo-toggle" type="button" aria-controls="vote-map" hidden>Move the lines</button>
-            <noscript><p>With horizontal districts, the orange group wins two districts. All the voters stay in the same places.</p></noscript>
-          </div>
-          <figure class="demo-figure">
-            <svg id="vote-map" viewBox="0 0 321 321" width="321" height="321" role="img"
-              aria-label="Thirty-six voters split into three vertical districts. Orange wins one district.">
-              <rect x="13" y="13" width="294" height="294" rx="2" class="demo-ground"/>
-              <path d="M62 13v294M111 13v294M160 13v294M209 13v294M258 13v294M13 62h294M13 111h294M13 160h294M13 209h294M13 258h294" class="demo-grid"/>
-              <g class="demo-voters">
-                <circle cx="38" cy="38" r="8" data-group="O" data-row="0" data-col="0"/>
-                <circle cx="87" cy="38" r="8" data-group="O" data-row="0" data-col="1"/>
-                <rect x="129" y="31" width="14" height="14" rx="2" data-group="T" data-row="0" data-col="2"/>
-                <circle cx="185" cy="38" r="8" data-group="O" data-row="0" data-col="3"/>
-                <rect x="227" y="31" width="14" height="14" rx="2" data-group="T" data-row="0" data-col="4"/>
-                <circle cx="283" cy="38" r="8" data-group="O" data-row="0" data-col="5"/>
-                <rect x="31" y="80" width="14" height="14" rx="2" data-group="T" data-row="1" data-col="0"/>
-                <circle cx="87" cy="87" r="8" data-group="O" data-row="1" data-col="1"/>
-                <circle cx="136" cy="87" r="8" data-group="O" data-row="1" data-col="2"/>
-                <rect x="178" y="80" width="14" height="14" rx="2" data-group="T" data-row="1" data-col="3"/>
-                <circle cx="234" cy="87" r="8" data-group="O" data-row="1" data-col="4"/>
-                <rect x="276" y="80" width="14" height="14" rx="2" data-group="T" data-row="1" data-col="5"/>
-                <circle cx="38" cy="136" r="8" data-group="O" data-row="2" data-col="0"/>
-                <circle cx="87" cy="136" r="8" data-group="O" data-row="2" data-col="1"/>
-                <circle cx="136" cy="136" r="8" data-group="O" data-row="2" data-col="2"/>
-                <rect x="178" y="129" width="14" height="14" rx="2" data-group="T" data-row="2" data-col="3"/>
-                <rect x="227" y="129" width="14" height="14" rx="2" data-group="T" data-row="2" data-col="4"/>
-                <circle cx="283" cy="136" r="8" data-group="O" data-row="2" data-col="5"/>
-                <circle cx="38" cy="185" r="8" data-group="O" data-row="3" data-col="0"/>
-                <rect x="80" y="178" width="14" height="14" rx="2" data-group="T" data-row="3" data-col="1"/>
-                <rect x="129" y="178" width="14" height="14" rx="2" data-group="T" data-row="3" data-col="2"/>
-                <circle cx="185" cy="185" r="8" data-group="O" data-row="3" data-col="3"/>
-                <circle cx="234" cy="185" r="8" data-group="O" data-row="3" data-col="4"/>
-                <rect x="276" y="178" width="14" height="14" rx="2" data-group="T" data-row="3" data-col="5"/>
-                <circle cx="38" cy="234" r="8" data-group="O" data-row="4" data-col="0"/>
-                <rect x="80" y="227" width="14" height="14" rx="2" data-group="T" data-row="4" data-col="1"/>
-                <circle cx="136" cy="234" r="8" data-group="O" data-row="4" data-col="2"/>
-                <rect x="178" y="227" width="14" height="14" rx="2" data-group="T" data-row="4" data-col="3"/>
-                <rect x="227" y="227" width="14" height="14" rx="2" data-group="T" data-row="4" data-col="4"/>
-                <circle cx="283" cy="234" r="8" data-group="O" data-row="4" data-col="5"/>
-                <rect x="31" y="276" width="14" height="14" rx="2" data-group="T" data-row="5" data-col="0"/>
-                <circle cx="87" cy="283" r="8" data-group="O" data-row="5" data-col="1"/>
-                <rect x="129" y="276" width="14" height="14" rx="2" data-group="T" data-row="5" data-col="2"/>
-                <rect x="178" y="276" width="14" height="14" rx="2" data-group="T" data-row="5" data-col="3"/>
-                <rect x="227" y="276" width="14" height="14" rx="2" data-group="T" data-row="5" data-col="4"/>
-                <rect x="276" y="276" width="14" height="14" rx="2" data-group="T" data-row="5" data-col="5"/>
-              </g>
-              <path d="M13 13h294v294H13z M111 13v294 M209 13v294" class="demo-lines" data-layout="vertical"/>
-              <path d="M13 13h294v294H13z M13 111h294 M13 209h294" class="demo-lines" data-layout="horizontal" hidden/>
-            </svg>
-            <figcaption><span class="vote-key orange">Orange voters</span><span class="vote-key teal">Teal voters</span><span>Fictional example</span></figcaption>
-          </figure>
-        </section>
-        <figure class="project-screen primary-screen">
-            <a class="screen-link" href="https://httpsbina.github.io/gerrymander-detector/" aria-label="Open the Gerrymander Detector dashboard"><img src="assets/projects/screens/districting-1200.webp" srcset="assets/projects/screens/districting-680.webp 680w, assets/projects/screens/districting-1200.webp 1200w"
-              sizes="(max-width: 789px) 92vw, 58vw" width="1200" height="833" loading="lazy" decoding="async" alt="Gerrymander Detector dashboard with Texas and North Carolina highlighted on a United States map."></a>
-            <figcaption>The public redistricting dashboard</figcaption>
-          </figure>
-        <figure class="comparison" aria-labelledby="comparison-title">
-          <figcaption id="comparison-title">Democratic-majority districts</figcaption>
-          <p class="figure-note">Texas’s 2025 map, using 2024 presidential votes</p>
-          <div class="chart">
-            <div class="chart-row enacted"><span>Enacted map</span><div class="chart-track"><span class="chart-bar" style="--value: 8"></span><strong>8</strong></div></div>
-            <div class="chart-row simulated"><span>Simulated average</span><div class="chart-track"><span class="chart-bar" style="--value: 12.86"></span><strong>12.86</strong></div></div>
-            <div class="chart-axis" aria-hidden="true"><span>0</span><span>4</span><span>8</span><span>12</span><span>16</span></div>
-          </div>
-          <p class="figure-note">556,000 simulated maps used in the comparison</p>
-        </figure>
-        <div class="case-body">
-          <p class="case-proof">The enacted 2025 Texas map produced eight Democratic-majority districts under modeled 2024 presidential votes. The average in my simulations was 12.86.</p>
-          <p>I built a Python pipeline to test how unusual an enacted congressional map is. With my advisor, Dr. Eric Gerber, I compared mid-decade redraws in Texas and North Carolina with simulated maps that follow the same population and contiguity rules.</p>
-          <h3>How I built it</h3>
-          <p>The pipeline uses Markov chain Monte Carlo to generate maps without partisan voting data, then scores those maps using election returns. I reconciled Census and election totals across more than 668,000 Texas Census blocks and 9,700 precincts. I used exact block assignments, checked for duplicates, and ran convergence diagnostics across independent chains.</p>
-          <h3>What the comparisons showed</h3>
-          <p>Only 76 of 556,000 Texas simulation draws produced eight districts or fewer. For North Carolina, the 2023 and 2025 plans each produced three Democratic-majority districts against a simulated average of 5.32 across 135,000 maps.</p>
-          <p>I received the PEAK Summit Fellowship for this research and am scheduled to present at Northeastern’s RISE Expo in spring 2027.</p>
-        </div>
-        <a class="project-return" href="#projects">Back to projects</a>
-      </article>
-
-      <article class="case-study" id="common-senses" aria-labelledby="senses-title">
-        <header class="case-meta">
-          <h2 id="senses-title">Common SENSES</h2>
-          <p class="case-proof">I audited 1.03 million fine particulate matter (PM2.5) readings from 24 sensors across Boston.</p>
-          <p>Research Assistant, Boston Area Research Initiative<br>January 2026 to present</p>
-          <p class="tools">Python, JavaScript, Leaflet</p>
-          <a class="text-link" href="assets/common-senses/live-map.html">Open the Blue Hill Avenue map</a>
-        </header>
-        <figure class="project-screen primary-screen">
-            <a class="screen-link" href="assets/common-senses/live-map.html" aria-label="Open the Blue Hill Avenue map"><img src="assets/projects/screens/senses-1200.webp" srcset="assets/projects/screens/senses-680.webp 680w, assets/projects/screens/senses-1200.webp 1200w"
-              sizes="(max-width: 789px) 92vw, 58vw" width="1200" height="833" loading="lazy" decoding="async" alt="Blue Hill Avenue sensor map showing heat index markers near the Boston corridor and a classification legend."></a>
-            <figcaption>The Blue Hill Avenue sensor map in demo mode</figcaption>
-          </figure>
-        <div class="case-body">
-          <p>Common SENSES measures air quality, heat, and noise in partnership with the City of Boston’s Office of Emerging Technology.</p>
-          <h3>What I built</h3>
-          <p>I ran the audit in Python. In JavaScript and Leaflet, I built a sensor map and ranked the five highest- and lowest-reading locations for city partners. I’m taking over the team’s Report Builder, which turns sensor readings into reports.</p>
-          <h3>What the audit found</h3>
-          <p>I flagged 34 extreme readings and 13 particle-size mismatches. Across 716 sensor-days, citywide changes accounted for 85.3% of the variation in PM2.5 readings.</p>
-        </div>
-        <a class="project-return" href="#projects">Back to projects</a>
-      </article>
-
-      <article class="case-study" id="tbca" aria-labelledby="tbca-title">
-        <header class="case-meta">
-          <h2 id="tbca-title">EU Labor-Market Modeling</h2>
-          <p class="case-proof">I built two employment forecasting models using data from 27 EU countries and eight sectors.</p>
-          <p>Data Science Researcher, TBCA<br>May to June 2026, Leuven, Belgium</p>
-          <p class="tools">Python, pandas, scikit-learn, Flask, MySQL</p>
-          <a class="text-link" href="https://github.com/httpsbina/26su-TBCA">Project repository</a>
-          <a class="text-link" href="https://httpsbina.github.io/26su-TBCA/bina/journal/">Research journal</a>
-        </header>
-        <div class="tbca-screens">
-          <figure class="project-screen primary-screen">
-            <a class="screen-link" href="https://httpsbina.github.io/26su-TBCA/bina/journal/" aria-label="Open the TBCA research journal"><img src="assets/projects/screens/tbca-app-1200.webp" srcset="assets/projects/screens/tbca-app-680.webp 680w, assets/projects/screens/tbca-app-1200.webp 1200w"
-              sizes="(max-width: 789px) 92vw, 58vw" width="1200" height="759" loading="lazy" decoding="async" alt="The Best Choice Academics interface with Student, Labor Statistician, and Budget Manager views."></a>
-            <figcaption>An archived screen from the TBCA app</figcaption>
-          </figure>
-          <figure class="project-screen chart-screen">
-            <a class="screen-link" href="https://httpsbina.github.io/26su-TBCA/team_posts/phase2post/" aria-label="Open the TBCA team report"><img src="assets/projects/screens/tbca-chart-1200.webp" srcset="assets/projects/screens/tbca-chart-680.webp 680w, assets/projects/screens/tbca-chart-1200.webp 1200w"
-              sizes="(max-width: 789px) 92vw, 58vw" width="1200" height="547" loading="lazy" decoding="async" alt="The TBCA team’s published chart showing EU27 graduates by field of study over time."></a>
-            <figcaption>Graduates by field of study across the EU</figcaption>
-          </figure>
-        </div>
-        <div class="model-record">
-          <dl class="study-counts">
-            <div><dt>Countries</dt><dd>27</dd></div><div><dt>Sectors</dt><dd>8</dd></div>
-            <div><dt>Observations</dt><dd>2,354</dd></div>
-          </dl>
-          <p class="figure-note">Forecast validation / years</p>
-          <div class="time-scale" aria-hidden="true"><span></span><span></span></div>
-          <div class="time-band"><span>2012–2020 <b>Training</b></span><span>2021–2023 <b>Held-out test</b></span></div>
-        </div>
-        <div class="case-body">
-          <p>Our team built a dashboard for comparing forecasts by country and industry. I developed the forecasting and budget models and helped build the university recommender.</p>
-          <h3>How I built it</h3>
-          <p>I matched education and industry codes by hand to assemble 2,354 observations from 2012 to 2023. A near-perfect score showed that future data had leaked into model training. I rebuilt the test by training on 2012–2020 and holding out 2021–2023.</p>
-          <h3>What came out of it</h3>
-          <p>The Flask and MySQL dashboard let readers compare forecasts. The budget model combined employment trends with how many graduates each sector could absorb to flag funding gaps. For the recommender, I helped combine university datasets and replaced 418 live geocoding calls per request with precomputed coordinates.</p>
-        </div>
-        <a class="project-return" href="#projects">Back to projects</a>
-      </article>
-
-      <article class="case-study" id="husky-marketplace" aria-labelledby="marketplace-title">
-        <header class="case-meta">
-          <h2 id="marketplace-title">Husky Marketplace</h2>
-          <p class="case-proof">I designed the API and built the frontend for our team’s campus resale platform.</p>
-          <p>Software Product Lab Member, Forge<br>September 2026 to present</p>
-          <p class="tools">Next.js, React, TypeScript, Supabase, PostgreSQL, Figma</p>
-          <a class="text-link" href="https://github.com/Forge-NU/HuskyMarketplace">Team repository</a>
-          <a class="text-link" href="https://www.figma.com/design/maLPrdzL4LrQCWIlZpBbME/Husky-Marketplace-%E2%80%94-Fresh-Visual-Direction?t=sJaEVa4KZsCz0nM1-0">Figma prototype</a>
-        </header>
-        <div class="marketplace-screens">
-          <figure class="project-screen primary-screen">
-            <a class="screen-link" href="https://husky-marketplace.vercel.app/" aria-label="Open Husky Marketplace on Vercel"><img src="assets/projects/screens/husky-home-1200.webp" srcset="assets/projects/screens/husky-home-680.webp 680w, assets/projects/screens/husky-home-1200.webp 1200w"
-              sizes="(max-width: 789px) 92vw, 58vw" width="1200" height="879" loading="lazy" decoding="async" alt="Marketplace homepage preview with a desk listing and categories for clothes, dorm goods, and technology."></a>
-            <figcaption>Marketplace home with sample listings</figcaption>
-          </figure>
-          <figure class="project-screen secondary-screen">
-            <a class="screen-link" href="https://husky-marketplace.vercel.app/login" aria-label="Open the marketplace sign-in"><img src="assets/projects/screens/husky-login-1200.webp" srcset="assets/projects/screens/husky-login-680.webp 680w, assets/projects/screens/husky-login-1200.webp 1200w"
-              sizes="(max-width: 789px) 92vw, 58vw" width="1200" height="833" loading="lazy" decoding="async" alt="Husky Marketplace sign-in page from the public Vercel deployment."></a>
-            <figcaption>Student sign-in on the deployed site</figcaption>
-          </figure>
-        </div>
-        <figure class="product-flow">
-          <figcaption>Marketplace architecture</figcaption>
-          <ol>
-            <li><strong>Interface</strong><p>Browse, list, save, and message in Next.js</p></li>
-            <li><strong>API</strong><p>Verify accounts, make offers, and post moving tasks</p></li>
-            <li><strong>Database</strong><p>Store accounts and limit access in Supabase</p></li>
-          </ol>
-        </figure>
-        <div class="case-body">
-          <p>For Forge’s Software Product Lab, we designed the marketplace around move-out. Students could browse secondhand items and find moving help in the prototype.</p>
-          <h3>What I built</h3>
-          <p>I wrote the API design for student verification, listings, saved items, offers, messaging, and moving tasks. I prototyped the listing, saved-item, and moving-help flows in Figma, then built the Next.js and TypeScript frontend and integrated it with Supabase and PostgreSQL.</p>
-          <p>I worked on email verification and row-level database rules to restrict access to Northeastern accounts. I also took over posting and messaging work and set up pull request review rules for the team.</p>
-          <h3>What came out of it</h3>
-          <p>The project reached its second design review in November 2026. We used modeled sales and transaction-fee scenarios to scope a campus-only beta with verified sellers.</p>
-        </div>
-        <a class="project-return" href="#projects">Back to projects</a>
-      </article>
+    <section class="container work" id="projects" aria-labelledby="projects-title">
+      <h2 id="projects-title">Projects</h2>
+      <div class="project-index">
+        <article id="gerrymander-detector" class="project-entry project-entry--districts">
+          <a class="project-entry-link" href="projects/gerrymander-detector/" aria-labelledby="gerrymander-detector-entry">
+            <div class="project-entry-image">
+              <img src="assets/projects/screens/districting-680.webp"
+                srcset="assets/projects/screens/districting-680.webp 680w, assets/projects/screens/districting-1200.webp 1200w"
+                sizes="(max-width: 760px) 90vw, 49vw" width="680" height="472" loading="lazy" decoding="async" alt="Map and distribution from the Texas redistricting dashboard">
+            </div>
+            <h3 id="gerrymander-detector-entry">Gerrymander Detector</h3>
+            <p>Testing whether a congressional map is unusual</p>
+          </a>
+        </article>
+        <article id="common-senses" class="project-entry project-entry--sensors">
+          <a class="project-entry-link" href="projects/common-senses/" aria-labelledby="common-senses-entry">
+            <div class="project-entry-image">
+              <img src="assets/projects/screens/senses-680.webp"
+                srcset="assets/projects/screens/senses-680.webp 680w, assets/projects/screens/senses-1200.webp 1200w"
+                sizes="(max-width: 760px) 90vw, 49vw" width="680" height="472" loading="lazy" decoding="async" alt="Heat index markers along Blue Hill Avenue in Boston">
+            </div>
+            <h3 id="common-senses-entry">Common SENSES</h3>
+            <p>Checking what Boston’s air sensors report</p>
+          </a>
+        </article>
+        <article id="tbca" class="project-entry project-entry--forecast">
+          <a class="project-entry-link" href="projects/tbca/" aria-labelledby="tbca-entry">
+            <div class="project-entry-image">
+              <img src="assets/projects/screens/tbca-chart-680.webp"
+                srcset="assets/projects/screens/tbca-chart-680.webp 680w, assets/projects/screens/tbca-chart-1200.webp 1200w"
+                sizes="(max-width: 760px) 90vw, 49vw" width="680" height="310" loading="lazy" decoding="async" alt="Published chart of European graduates by field of study">
+            </div>
+            <h3 id="tbca-entry">EU Labor-Market Modeling</h3>
+            <p>Forecasting employment across Europe</p>
+          </a>
+        </article>
+        <article id="husky-marketplace" class="project-entry project-entry--market">
+          <a class="project-entry-link" href="projects/husky-marketplace/" aria-labelledby="husky-marketplace-entry">
+            <div class="project-entry-image">
+              <img src="assets/projects/screens/husky-home-680.webp"
+                srcset="assets/projects/screens/husky-home-680.webp 680w, assets/projects/screens/husky-home-1200.webp 1200w"
+                sizes="(max-width: 760px) 90vw, 49vw" width="680" height="498" loading="lazy" decoding="async" alt="Sample listings on the Husky Marketplace home screen">
+            </div>
+            <h3 id="husky-marketplace-entry">Husky Marketplace</h3>
+            <p>Building a campus resale site</p>
+          </a>
+        </article>
+      </div>
 
       <section class="other-work" aria-labelledby="other-title">
         <h2 id="other-title">Other projects</h2>
@@ -269,10 +117,19 @@
     <section class="about" id="about" aria-labelledby="about-title">
       <div class="container about-layout">
         <div class="about-copy">
-          <h2 id="about-title">About me</h2>
+          <h2 id="about-title">Brooklyn to Boston</h2>
+          <p class="about-lead">I’m from Brooklyn and split my time between there and Boston.</p>
           <p>At Northeastern, I’m in the John Martinson Honors Program, with concentrations in Business Analytics and FinTech and a minor in Data Science. I serve on the AI Advisory Board and mentor first-year students through the Alliance of Civically Engaged Students.</p>
           <p>Outside class, I take street and travel photos, collect records, fold origami, and run in Boston Common.</p>
         </div>
+
+        <figure class="about-photo">
+          <img src="assets/photos/web/photo-08-garden-afternoon-880.webp"
+            srcset="assets/photos/web/photo-08-garden-afternoon-480.webp 480w, assets/photos/web/photo-08-garden-afternoon-880.webp 880w"
+            sizes="(max-width: 760px) 90vw, 45vw" width="1350" height="1800" loading="lazy" decoding="async"
+            alt="Looking out from the bank of the Public Garden lagoon toward the footbridge in Boston.">
+          <figcaption>Public Garden, Boston. My photograph.</figcaption>
+        </figure>
 
         <dl class="about-facts">
           <div><dt>Education</dt><dd>Northeastern University, B.S. Business Administration and Political Science, expected May 2029</dd></div>
@@ -285,120 +142,133 @@
 
     <section class="photo-gallery" id="photos" aria-labelledby="photos-title">
       <div class="container">
-      <div class="gallery-heading">
-        <h2 id="photos-title">Field observations</h2>
-        <p>Street and travel photographs by Binafsha Bakhramova.</p>
-        <div class="gallery-actions" hidden>
-          <button type="button" data-gallery="browse">Browse all 15 photos</button>
-        </div>
-      </div>
-      <div class="gallery-grid">
-        <figure>
-          <a href="assets/photos/web/photo-11-campus-light-880.webp" aria-label="Open full photograph: Campus light">
-            <img src="assets/photos/web/photo-11-campus-light-480.webp" srcset="assets/photos/web/photo-11-campus-light-480.webp 480w, assets/photos/web/photo-11-campus-light-880.webp 880w"
-              sizes="(max-width: 540px) calc((100vw - 48px) / 2), (max-width: 1260px) 30vw, 383px" loading="lazy" decoding="async" width="1206" height="1474" alt="Trees and a brick campus building in warm evening light.">
-            <span class="gallery-caption"><span><span class="gallery-name">Campus light</span></span></span>
-          </a>
-        </figure>
-        <figure>
-          <a href="assets/photos/web/photo-13-riverside-train-880.webp" aria-label="Open full photograph: Riverside train">
-            <img src="assets/photos/web/photo-13-riverside-train-480.webp" srcset="assets/photos/web/photo-13-riverside-train-480.webp 480w, assets/photos/web/photo-13-riverside-train-880.webp 880w"
-              sizes="(max-width: 540px) calc((100vw - 48px) / 2), (max-width: 1260px) 30vw, 383px" loading="lazy" decoding="async" width="1206" height="1573" alt="A green Riverside train approaching on curving tracks through trees.">
-            <span class="gallery-caption"><span><span class="gallery-name">Riverside train</span><span class="observation-data">Greater Boston</span></span></span>
-          </a>
-        </figure>
-        <figure>
-          <a href="assets/photos/web/photo-04-late-sun-880.webp" aria-label="Open full photograph: Late sun">
-            <img src="assets/photos/web/photo-04-late-sun-480.webp" srcset="assets/photos/web/photo-04-late-sun-480.webp 480w, assets/photos/web/photo-04-late-sun-880.webp 880w"
-              sizes="(max-width: 540px) calc((100vw - 48px) / 2), (max-width: 1260px) 30vw, 383px" loading="lazy" decoding="async" width="1349" height="1800" alt="A historic street in late-day light, with a cathedral tower in the distance.">
-            <span class="gallery-caption"><span><span class="gallery-name">Late sun</span><span class="observation-data">Strasbourg, France</span></span></span>
-          </a>
-        </figure>
-        <figure>
-          <a href="assets/photos/web/photo-01-side-street-880.webp" aria-label="Open full photograph: Side street">
-            <img src="assets/photos/web/photo-01-side-street-480.webp" srcset="assets/photos/web/photo-01-side-street-480.webp 480w, assets/photos/web/photo-01-side-street-880.webp 880w"
-              sizes="(max-width: 540px) calc((100vw - 48px) / 2), (max-width: 1260px) 30vw, 383px" loading="lazy" decoding="async" width="1349" height="1800" alt="Pedestrians on a narrow cobblestone street lined with old buildings and pub signs.">
-            <span class="gallery-caption"><span><span class="gallery-name">Side street</span></span></span>
-          </a>
-        </figure>
-        <figure>
-          <a href="assets/photos/web/photo-02-through-the-branches-880.webp" aria-label="Open full photograph: Through the branches">
-            <img src="assets/photos/web/photo-02-through-the-branches-480.webp" srcset="assets/photos/web/photo-02-through-the-branches-480.webp 480w, assets/photos/web/photo-02-through-the-branches-880.webp 880w"
-              sizes="(max-width: 540px) calc((100vw - 48px) / 2), (max-width: 1260px) 30vw, 383px" loading="lazy" decoding="async" width="1349" height="1800" alt="An ornate pale tower seen through leafy branches between city buildings.">
-            <span class="gallery-caption"><span><span class="gallery-name">Through the branches</span></span></span>
-          </a>
-        </figure>
-        <figure>
-          <a href="assets/photos/web/photo-07-city-through-leaves-880.webp" aria-label="Open full photograph: City through leaves">
-            <img src="assets/photos/web/photo-07-city-through-leaves-480.webp" srcset="assets/photos/web/photo-07-city-through-leaves-480.webp 480w, assets/photos/web/photo-07-city-through-leaves-880.webp 880w"
-              sizes="(max-width: 540px) calc((100vw - 48px) / 2), (max-width: 1260px) 30vw, 383px" loading="lazy" decoding="async" width="1349" height="1800" alt="A city skyline framed by leafy branches and a garden foreground.">
-            <span class="gallery-caption"><span><span class="gallery-name">City through leaves</span></span></span>
-          </a>
-        </figure>
-        <figure>
-          <a href="assets/photos/web/photo-03-canal-shade-880.webp" aria-label="Open full photograph: Canal shade">
-            <img src="assets/photos/web/photo-03-canal-shade-480.webp" srcset="assets/photos/web/photo-03-canal-shade-480.webp 480w, assets/photos/web/photo-03-canal-shade-880.webp 880w"
-              sizes="(max-width: 540px) calc((100vw - 48px) / 2), (max-width: 1260px) 30vw, 383px" loading="lazy" decoding="async" width="1349" height="1800" alt="A white swan in the shade beside a canal and a sunlit brick building.">
-            <span class="gallery-caption"><span><span class="gallery-name">Canal shade</span></span></span>
-          </a>
-        </figure>
-        <figure>
-          <a href="assets/photos/web/photo-08-garden-afternoon-880.webp" aria-label="Open full photograph: Garden afternoon">
-            <img src="assets/photos/web/photo-08-garden-afternoon-480.webp" srcset="assets/photos/web/photo-08-garden-afternoon-480.webp 480w, assets/photos/web/photo-08-garden-afternoon-880.webp 880w"
-              sizes="(max-width: 540px) calc((100vw - 48px) / 2), (max-width: 1260px) 30vw, 383px" loading="lazy" decoding="async" width="1350" height="1800" alt="People sitting beside a pond and footbridge in a leafy city garden.">
-            <span class="gallery-caption"><span><span class="gallery-name">Garden afternoon</span><span class="observation-data">Public Garden, Boston</span></span></span>
-          </a>
-        </figure>
-        <figure>
-          <a href="assets/photos/web/photo-10-garden-cafe-880.webp" aria-label="Open full photograph: Garden café">
-            <img src="assets/photos/web/photo-10-garden-cafe-480.webp" srcset="assets/photos/web/photo-10-garden-cafe-480.webp 480w, assets/photos/web/photo-10-garden-cafe-880.webp 880w"
-              sizes="(max-width: 540px) calc((100vw - 48px) / 2), (max-width: 1260px) 30vw, 383px" loading="lazy" decoding="async" width="1349" height="1800" alt="A sunlit garden cafe with wooden benches, tables, flowers, and people.">
-            <span class="gallery-caption"><span><span class="gallery-name">Garden café</span></span></span>
-          </a>
-        </figure>
-        <figure>
-          <a href="assets/photos/web/photo-05-after-rain-880.webp" aria-label="Open full photograph: After the rain">
-            <img src="assets/photos/web/photo-05-after-rain-480.webp" srcset="assets/photos/web/photo-05-after-rain-480.webp 480w, assets/photos/web/photo-05-after-rain-880.webp 880w"
-              sizes="(max-width: 540px) calc((100vw - 48px) / 2), (max-width: 1260px) 30vw, 383px" loading="lazy" decoding="async" width="1350" height="1800" alt="A green-roofed stone tower rising above dense trees under an overcast sky.">
-            <span class="gallery-caption"><span><span class="gallery-name">After the rain</span></span></span>
-          </a>
-        </figure>
-        <figure>
-          <a href="assets/photos/web/photo-06-harbor-dusk-880.webp" aria-label="Open full photograph: Harbor dusk">
-            <img src="assets/photos/web/photo-06-harbor-dusk-480.webp" srcset="assets/photos/web/photo-06-harbor-dusk-480.webp 480w, assets/photos/web/photo-06-harbor-dusk-880.webp 880w"
-              sizes="(max-width: 540px) calc((100vw - 48px) / 2), (max-width: 1260px) 30vw, 383px" loading="lazy" decoding="async" width="1349" height="1800" alt="Tall ship masts and a waterfront structure at dusk.">
-            <span class="gallery-caption"><span><span class="gallery-name">Harbor dusk</span></span></span>
-          </a>
-        </figure>
-        <figure>
-          <a href="assets/photos/web/photo-12-bouquet-880.webp" aria-label="Open full photograph: Bouquet">
-            <img src="assets/photos/web/photo-12-bouquet-480.webp" srcset="assets/photos/web/photo-12-bouquet-480.webp 480w, assets/photos/web/photo-12-bouquet-880.webp 880w"
-              sizes="(max-width: 540px) calc((100vw - 48px) / 2), (max-width: 1260px) 30vw, 383px" loading="lazy" decoding="async" width="1206" height="1570" alt="Pink lilies and mixed flowers wrapped in brown paper.">
-            <span class="gallery-caption"><span><span class="gallery-name">Bouquet</span></span></span>
-          </a>
-        </figure>
-        <figure>
-          <a href="assets/photos/web/photo-14-rocky-shore-880.webp" aria-label="Open full photograph: Rocky shore">
-            <img src="assets/photos/web/photo-14-rocky-shore-480.webp" srcset="assets/photos/web/photo-14-rocky-shore-480.webp 480w, assets/photos/web/photo-14-rocky-shore-880.webp 880w"
-              sizes="(max-width: 540px) calc((100vw - 48px) / 2), (max-width: 1260px) 30vw, 383px" loading="lazy" decoding="async" width="1206" height="878" alt="A boat passing a rocky shoreline beside the blue ocean.">
-            <span class="gallery-caption"><span><span class="gallery-name">Rocky shore</span></span></span>
-          </a>
-        </figure>
-        <figure>
-          <a href="assets/photos/web/photo-15-coastal-overlook-880.webp" aria-label="Open full photograph: Coastal overlook">
-            <img src="assets/photos/web/photo-15-coastal-overlook-480.webp" srcset="assets/photos/web/photo-15-coastal-overlook-480.webp 480w, assets/photos/web/photo-15-coastal-overlook-880.webp 880w"
-              sizes="(max-width: 540px) calc((100vw - 48px) / 2), (max-width: 1260px) 30vw, 383px" loading="lazy" decoding="async" width="1206" height="1431" alt="Weathered viewing lights above coastal rocks, with a boat on the water.">
-            <span class="gallery-caption"><span><span class="gallery-name">Coastal overlook</span></span></span>
-          </a>
-        </figure>
-        <figure>
-          <a href="assets/photos/web/photo-16-lighthouse-880.webp" aria-label="Open full photograph: Lighthouse">
-            <img src="assets/photos/web/photo-16-lighthouse-480.webp" srcset="assets/photos/web/photo-16-lighthouse-480.webp 480w, assets/photos/web/photo-16-lighthouse-880.webp 880w"
-              sizes="(max-width: 540px) calc((100vw - 48px) / 2), (max-width: 1260px) 30vw, 383px" loading="lazy" decoding="async" width="3455" height="4607" alt="A white lighthouse and red-roofed buildings beside the ocean beneath a blue sky.">
-            <span class="gallery-caption"><span><span class="gallery-name">Lighthouse</span><span class="observation-data">Atlantic coast / <time datetime="2026-10-24">24 October 2026</time></span></span></span>
-          </a>
-        </figure>
-      </div>
+        <header class="gallery-heading">
+          <h2 id="photos-title">Field observations</h2>
+          <p>My street and travel photographs.</p>
+        </header>
+
+        <section class="observation-spread observation-spread--boston" aria-labelledby="walk-boston">
+          <h3 id="walk-boston">Boston</h3>
+          <div class="gallery-grid">
+            <figure>
+              <a href="assets/photos/web/photo-13-riverside-train-880.webp" aria-label="Open full photograph: Riverside train">
+                <img src="assets/photos/web/photo-13-riverside-train-480.webp" srcset="assets/photos/web/photo-13-riverside-train-480.webp 480w, assets/photos/web/photo-13-riverside-train-880.webp 880w"
+                  sizes="(max-width: 520px) 90vw, (max-width: 760px) 42vw, 48vw" loading="lazy" decoding="async" width="1206" height="1573" alt="A green Riverside train approaching on curving tracks through trees.">
+                <span class="gallery-caption"><span class="gallery-name">Riverside train</span><span class="observation-data">Greater Boston</span></span>
+              </a>
+            </figure>
+            <figure>
+              <a href="assets/photos/web/photo-08-garden-afternoon-880.webp" aria-label="Open full photograph: Garden afternoon">
+                <img src="assets/photos/web/photo-08-garden-afternoon-480.webp" srcset="assets/photos/web/photo-08-garden-afternoon-480.webp 480w, assets/photos/web/photo-08-garden-afternoon-880.webp 880w"
+                  sizes="(max-width: 520px) 44vw, (max-width: 760px) 44vw, 26vw" loading="lazy" decoding="async" width="1350" height="1800" alt="People sitting beside a pond and footbridge in a leafy city garden.">
+                <span class="gallery-caption"><span class="gallery-name">Garden afternoon</span><span class="observation-data">Public Garden, Boston</span></span>
+              </a>
+            </figure>
+            <figure>
+              <a href="assets/photos/web/photo-11-campus-light-880.webp" aria-label="Open full photograph: Campus light">
+                <img src="assets/photos/web/photo-11-campus-light-480.webp" srcset="assets/photos/web/photo-11-campus-light-480.webp 480w, assets/photos/web/photo-11-campus-light-880.webp 880w"
+                  sizes="(max-width: 520px) 44vw, (max-width: 760px) 42vw, 26vw" loading="lazy" decoding="async" width="1206" height="1474" alt="Trees and a brick campus building in warm evening light.">
+                <span class="gallery-caption"><span class="gallery-name">Campus light</span></span>
+              </a>
+            </figure>
+          </div>
+        </section>
+
+        <section class="observation-spread observation-spread--street" aria-labelledby="walk-street">
+          <h3 id="walk-street">Streets and gardens</h3>
+          <div class="gallery-grid">
+            <figure>
+              <a href="assets/photos/web/photo-04-late-sun-880.webp" aria-label="Open full photograph: Late sun">
+                <img src="assets/photos/web/photo-04-late-sun-480.webp" srcset="assets/photos/web/photo-04-late-sun-480.webp 480w, assets/photos/web/photo-04-late-sun-880.webp 880w"
+                  sizes="(max-width: 520px) 90vw, (max-width: 760px) 44vw, 48vw" loading="lazy" decoding="async" width="1349" height="1800" alt="A historic street in late-day light, with a cathedral tower in the distance.">
+                <span class="gallery-caption"><span class="gallery-name">Late sun</span><span class="observation-data">Strasbourg, France</span></span>
+              </a>
+            </figure>
+            <figure>
+              <a href="assets/photos/web/photo-01-side-street-880.webp" aria-label="Open full photograph: Side street">
+                <img src="assets/photos/web/photo-01-side-street-480.webp" srcset="assets/photos/web/photo-01-side-street-480.webp 480w, assets/photos/web/photo-01-side-street-880.webp 880w"
+                  sizes="(max-width: 520px) 44vw, (max-width: 760px) 42vw, 26vw" loading="lazy" decoding="async" width="1349" height="1800" alt="Pedestrians on a narrow cobblestone street lined with old buildings and pub signs.">
+                <span class="gallery-caption"><span class="gallery-name">Side street</span></span>
+              </a>
+            </figure>
+            <figure>
+              <a href="assets/photos/web/photo-02-through-the-branches-880.webp" aria-label="Open full photograph: Through the branches">
+                <img src="assets/photos/web/photo-02-through-the-branches-480.webp" srcset="assets/photos/web/photo-02-through-the-branches-480.webp 480w, assets/photos/web/photo-02-through-the-branches-880.webp 880w"
+                  sizes="(max-width: 520px) 44vw, (max-width: 760px) 42vw, 26vw" loading="lazy" decoding="async" width="1349" height="1800" alt="An ornate pale tower seen through leafy branches between city buildings.">
+                <span class="gallery-caption"><span class="gallery-name">Through the branches</span></span>
+              </a>
+            </figure>
+            <figure>
+              <a href="assets/photos/web/photo-07-city-through-leaves-880.webp" aria-label="Open full photograph: City through leaves">
+                <img src="assets/photos/web/photo-07-city-through-leaves-480.webp" srcset="assets/photos/web/photo-07-city-through-leaves-480.webp 480w, assets/photos/web/photo-07-city-through-leaves-880.webp 880w"
+                  sizes="(max-width: 520px) 44vw, (max-width: 760px) 42vw, 26vw" loading="lazy" decoding="async" width="1349" height="1800" alt="A city skyline framed by leafy branches and a garden foreground.">
+                <span class="gallery-caption"><span class="gallery-name">City through leaves</span></span>
+              </a>
+            </figure>
+            <figure>
+              <a href="assets/photos/web/photo-03-canal-shade-880.webp" aria-label="Open full photograph: Canal shade">
+                <img src="assets/photos/web/photo-03-canal-shade-480.webp" srcset="assets/photos/web/photo-03-canal-shade-480.webp 480w, assets/photos/web/photo-03-canal-shade-880.webp 880w"
+                  sizes="(max-width: 520px) 44vw, (max-width: 760px) 42vw, 26vw" loading="lazy" decoding="async" width="1349" height="1800" alt="A white swan in the shade beside a canal and a sunlit brick building.">
+                <span class="gallery-caption"><span class="gallery-name">Canal shade</span></span>
+              </a>
+            </figure>
+            <figure>
+              <a href="assets/photos/web/photo-10-garden-cafe-880.webp" aria-label="Open full photograph: Garden café">
+                <img src="assets/photos/web/photo-10-garden-cafe-480.webp" srcset="assets/photos/web/photo-10-garden-cafe-480.webp 480w, assets/photos/web/photo-10-garden-cafe-880.webp 880w"
+                  sizes="(max-width: 520px) 44vw, (max-width: 760px) 42vw, 26vw" loading="lazy" decoding="async" width="1349" height="1800" alt="A sunlit garden cafe with wooden benches, tables, flowers, and people.">
+                <span class="gallery-caption"><span class="gallery-name">Garden café</span></span>
+              </a>
+            </figure>
+            <figure>
+              <a href="assets/photos/web/photo-05-after-rain-880.webp" aria-label="Open full photograph: After the rain">
+                <img src="assets/photos/web/photo-05-after-rain-480.webp" srcset="assets/photos/web/photo-05-after-rain-480.webp 480w, assets/photos/web/photo-05-after-rain-880.webp 880w"
+                  sizes="(max-width: 520px) 44vw, (max-width: 760px) 42vw, 26vw" loading="lazy" decoding="async" width="1350" height="1800" alt="A green-roofed stone tower rising above dense trees under an overcast sky.">
+                <span class="gallery-caption"><span class="gallery-name">After the rain</span></span>
+              </a>
+            </figure>
+            <figure>
+              <a href="assets/photos/web/photo-12-bouquet-880.webp" aria-label="Open full photograph: Bouquet">
+                <img src="assets/photos/web/photo-12-bouquet-480.webp" srcset="assets/photos/web/photo-12-bouquet-480.webp 480w, assets/photos/web/photo-12-bouquet-880.webp 880w"
+                  sizes="(max-width: 520px) 44vw, (max-width: 760px) 42vw, 26vw" loading="lazy" decoding="async" width="1206" height="1570" alt="Pink lilies and mixed flowers wrapped in brown paper.">
+                <span class="gallery-caption"><span class="gallery-name">Bouquet</span></span>
+              </a>
+            </figure>
+          </div>
+        </section>
+
+        <section class="observation-spread observation-spread--coast" aria-labelledby="walk-coast">
+          <h3 id="walk-coast">Along the coast</h3>
+          <div class="gallery-grid">
+            <figure>
+              <a href="assets/photos/web/photo-14-rocky-shore-880.webp" aria-label="Open full photograph: Rocky shore">
+                <img src="assets/photos/web/photo-14-rocky-shore-480.webp" srcset="assets/photos/web/photo-14-rocky-shore-480.webp 480w, assets/photos/web/photo-14-rocky-shore-880.webp 880w"
+                  sizes="(max-width: 520px) 90vw, (max-width: 760px) 44vw, 48vw" loading="lazy" decoding="async" width="1206" height="878" alt="A boat passing a rocky shoreline beside the blue ocean.">
+                <span class="gallery-caption"><span class="gallery-name">Rocky shore</span></span>
+              </a>
+            </figure>
+            <figure>
+              <a href="assets/photos/web/photo-06-harbor-dusk-880.webp" aria-label="Open full photograph: Harbor dusk">
+                <img src="assets/photos/web/photo-06-harbor-dusk-480.webp" srcset="assets/photos/web/photo-06-harbor-dusk-480.webp 480w, assets/photos/web/photo-06-harbor-dusk-880.webp 880w"
+                  sizes="(max-width: 520px) 44vw, (max-width: 760px) 42vw, 26vw" loading="lazy" decoding="async" width="1349" height="1800" alt="Tall ship masts and a waterfront structure at dusk.">
+                <span class="gallery-caption"><span class="gallery-name">Harbor dusk</span></span>
+              </a>
+            </figure>
+            <figure>
+              <a href="assets/photos/web/photo-16-lighthouse-880.webp" aria-label="Open full photograph: Lighthouse">
+                <img src="assets/photos/web/photo-16-lighthouse-480.webp" srcset="assets/photos/web/photo-16-lighthouse-480.webp 480w, assets/photos/web/photo-16-lighthouse-880.webp 880w"
+                  sizes="(max-width: 520px) 44vw, (max-width: 760px) 42vw, 26vw" loading="lazy" decoding="async" width="3455" height="4607" alt="A white lighthouse and red-roofed buildings beside the ocean beneath a blue sky.">
+                <span class="gallery-caption"><span class="gallery-name">Lighthouse</span><span class="observation-data">Atlantic coast / <time datetime="2026-10-24">24 October 2026</time></span></span>
+              </a>
+            </figure>
+            <figure>
+              <a href="assets/photos/web/photo-15-coastal-overlook-880.webp" aria-label="Open full photograph: Coastal overlook">
+                <img src="assets/photos/web/photo-15-coastal-overlook-480.webp" srcset="assets/photos/web/photo-15-coastal-overlook-480.webp 480w, assets/photos/web/photo-15-coastal-overlook-880.webp 880w"
+                  sizes="(max-width: 520px) 44vw, (max-width: 760px) 42vw, 26vw" loading="lazy" decoding="async" width="1206" height="1431" alt="Weathered viewing lights above coastal rocks, with a boat on the water.">
+                <span class="gallery-caption"><span class="gallery-name">Coastal overlook</span></span>
+              </a>
+            </figure>
+          </div>
+        </section>
       </div>
     </section>
   </main>

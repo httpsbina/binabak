@@ -4,24 +4,44 @@ import { columns, rows, districtSize, initialMap, recombine } from '../assets/di
 
 const pathInRepo = path => new URL(path, new URL('../', import.meta.url));
 const html = await readFile(pathInRepo('index.html'), 'utf8');
+const caseSlugs = ['gerrymander-detector', 'common-senses', 'tbca', 'husky-marketplace'];
+const sitePages = new Map([['index.html', html]]);
+for (const slug of caseSlugs) {
+  const path = `projects/${slug}/index.html`;
+  const contents = await readFile(pathInRepo(path), 'utf8');
+  assert.match(html, new RegExp(`href="projects/${slug}/"`));
+  assert(contents.includes(`class="case-study" id="${slug}"`));
+  sitePages.set(path, contents);
+}
 const css = await readFile(pathInRepo('assets/app.css'), 'utf8');
 const localAssets = new Set(
-  Array.from(html.matchAll(/\bassets\/[\w./-]+\.(?:css|html|js|pdf|svg|webp)/g), match => match[0]),
+  Array.from([...sitePages.values()].join('\n').matchAll(/\bassets\/[\w./-]+\.(?:css|html|js|pdf|svg|webp)/g), match => match[0]),
 );
 for (const match of css.matchAll(/url\("(fonts\/[\w./-]+\.woff2)"\)/g)) {
   localAssets.add(`assets/${match[1]}`);
 }
 await Promise.all(Array.from(localAssets, path => access(pathInRepo(path))));
 
-const ids = Array.from(html.matchAll(/\sid="([^"]+)"/g), match => match[1]);
-assert.equal(new Set(ids).size, ids.length, 'Element IDs must be unique');
-for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) {
-  assert(ids.includes(id), `Missing anchor target #${id}`);
+for (const [path, content] of sitePages) {
+  const ids = Array.from(content.matchAll(/\sid="([^"]+)"/g), match => match[1]);
+  assert.equal(new Set(ids).size, ids.length, `Element IDs must be unique on ${path}`);
+  assert.equal(Array.from(content.matchAll(/<h1\b/g)).length, 1, `Expected one h1 on ${path}`);
+  assert.equal(Array.from(content.matchAll(/href="(?:\.\.\/)*assets\/resume\.pdf"/g)).length, 1);
+  for (const [, href] of content.matchAll(/href="([^"]+)"/g)) {
+    const target = new URL(href, pathInRepo(path));
+    if (target.protocol !== 'file:') continue;
+    if (target.pathname.endsWith('/')) target.pathname += 'index.html';
+    await access(target);
+    if (target.hash) {
+      const targetContent = await readFile(target, 'utf8');
+      assert(targetContent.includes(`id="${target.hash.slice(1)}"`), `Missing target for ${href} from ${path}`);
+    }
+  }
 }
-assert.equal(Array.from(html.matchAll(/<article class="case-study"/g)).length, 4);
-assert.match(html, /id="vote-map"/);
+const districtPage = sitePages.get('projects/gerrymander-detector/index.html');
+assert.match(districtPage, /id="vote-map"/);
 assert.match(html, /<h1 id="name">Binafsha Bakhramova<\/h1>/);
-const voters = Array.from(html.matchAll(/data-group="([OT])" data-row="(\d)" data-col="(\d)"/g),
+const voters = Array.from(districtPage.matchAll(/data-group="([OT])" data-row="(\d)" data-col="(\d)"/g),
   ([, group, row, col]) => ({ group, row: Number(row), col: Number(col) }));
 assert.equal(voters.length, 36);
 assert.equal(new Set(voters.map(voter => 6 * voter.row + voter.col)).size, 36);
@@ -38,7 +58,6 @@ for (const [axis, expected] of [['col', 1], ['row', 2]]) {
 console.log('Verified fixed voters, equal district sizes, and both example outcomes.');
 assert.ok(!/Selected work|Plate \d+/i.test(html));
 assert.ok(html.includes('mailto:bakhramova.b@northeastern.edu'));
-assert.equal(Array.from(html.matchAll(/href="assets\/resume\.pdf"/g)).length, 1);
 assert.doesNotMatch(html, /Detecting geometry|Draw a map|Show changes|Explore projects/);
 assert.ok(!html.includes('[CHECK]'));
 
@@ -68,4 +87,4 @@ for (let attempt = 0; attempt < 100; attempt++) {
   map = recombine(map, attempt % map.length);
 }
 console.log('Verified equal precinct counts and district connectivity across 100 map draws.');
-console.log(`Verified ${ids.length} anchors and ${localAssets.size} local assets.`);
+console.log(`Verified navigation across ${sitePages.size} pages and ${localAssets.size} local assets.`);

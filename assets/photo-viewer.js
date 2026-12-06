@@ -1,6 +1,4 @@
 const dialog = document.querySelector('.photo-viewer');
-const options = document.querySelector('.gallery-actions');
-
 if (typeof dialog.showModal === 'function') {
   const photos = Array.from(document.querySelectorAll('.gallery-grid a'), link => ({
     link,
@@ -60,8 +58,6 @@ if (typeof dialog.showModal === 'function') {
       openAt(photoIndex, link);
     });
   });
-  options.hidden = false;
-  options.querySelector('[data-gallery="browse"]').addEventListener('click', event => openAt(0, event.currentTarget));
   dialog.querySelector('[data-viewer="close"]').addEventListener('click', () => dialog.close());
   dialog.querySelector('[data-viewer="prev"]').addEventListener('click', () => view(index - 1));
   dialog.querySelector('[data-viewer="next"]').addEventListener('click', () => view(index + 1));

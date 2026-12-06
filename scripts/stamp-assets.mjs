@@ -1,14 +1,20 @@
 import { createHash } from 'node:crypto';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
 
 const pathInRepo = path => new URL(path, new URL('../', import.meta.url));
-const index = pathInRepo('index.html');
-const html = await readFile(index, 'utf8');
-let stamped = html;
-for (const path of ['assets/app.css', 'assets/app.js', 'assets/street-scene.js']) {
+const scripts = ['app.js', 'street-scene.js', 'district-demo.js', 'photo-viewer.js'];
+const assets = new Map();
+for (const path of ['app.css', ...scripts].map(name => `assets/${name}`)) {
   const version = createHash('sha256').update(await readFile(pathInRepo(path))).digest('hex').slice(0, 10);
-  const href = new RegExp(`${path.replace('.', '\\\\.')}([?]v=[a-z0-9-]+)?`, 'g');
-  stamped = stamped.replace(href, `${path}?v=${version}`);
+  assets.set(path, `${path}?v=${version}`);
 }
-if (stamped !== html) await writeFile(index, stamped);
+const projectDirectories = await readdir(pathInRepo('projects/'), { withFileTypes: true });
+const pages = ['index.html', ...projectDirectories.filter(entry => entry.isDirectory()).map(entry => `projects/${entry.name}/index.html`)];
+for (const page of pages) {
+  const file = pathInRepo(page);
+  const html = await readFile(file, 'utf8');
+  const stamped = html.replace(/\bassets\/[\w.-]+\.(?:css|js)(?:\?v=[a-z0-9-]+)?(?=")/g,
+    href => assets.get(href.split('?')[0]) ?? href);
+  if (stamped !== html) await writeFile(file, stamped);
+}
 console.log('Updated content-based asset versions.');
