@@ -1,6 +1,6 @@
 # Binafsha Bakhramova
 
-A personal atlas for GitHub Pages, with four research and software case studies, a downloadable résumé, and original field photographs.
+A personal portfolio for GitHub Pages, with four research and software case studies, a downloadable résumé, and Binafsha’s photographs.
 
 ## Preview
 
@@ -14,7 +14,7 @@ Open <http://127.0.0.1:4173/>. No build step or backend is required. The site us
 
 - `index.html` contains the portfolio, including all case studies and gallery captions.
 - `assets/app.css` and `assets/app.js` provide the layout, sticky navigation, and optional map and photo interactions.
-- `assets/districts.js` recombines districts. `assets/geometry.js` draws the precincts and boundaries, and `assets/map-controls.js` handles the map tools and comparison. The SVG in `assets/atlas/geometry.svg` is the starting map.
+- `assets/district-demo.js` switches the boundaries around 36 fixed fictional voters in the Gerrymander Detector case study.
 - `assets/photo-viewer.js` adds keyboard and swipe controls to the photo gallery.
 - `assets/photos/web/` holds the original photo library’s WebP variants.
 - `assets/projects/screens/` holds WebP captures from the [research dashboard](https://httpsbina.github.io/gerrymander-detector/), the Blue Hill Avenue map’s labeled demo state, the archived TBCA app and [team report](https://httpsbina.github.io/26su-TBCA/team_posts/phase2post/), and the Husky Marketplace project review and [Vercel sign-in](https://husky-marketplace.vercel.app/).

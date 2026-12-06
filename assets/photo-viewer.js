@@ -6,7 +6,7 @@ if (typeof dialog.showModal === 'function') {
     link,
     alt: link.querySelector('img').alt,
     title: link.querySelector('.gallery-name').textContent,
-    details: link.querySelector('.observation-data').textContent,
+    details: link.querySelector('.observation-data')?.textContent ?? '',
   }));
   const picture = dialog.querySelector('.viewer-picture');
   const title = dialog.querySelector('#viewer-title');
@@ -62,11 +62,6 @@ if (typeof dialog.showModal === 'function') {
   });
   options.hidden = false;
   options.querySelector('[data-gallery="browse"]').addEventListener('click', event => openAt(0, event.currentTarget));
-  options.querySelector('[data-gallery="surprise"]').addEventListener('click', event => {
-    const offset = 1 + Math.floor(Math.random() * (photos.length - 1));
-    openAt(index + offset, event.currentTarget);
-  });
-
   dialog.querySelector('[data-viewer="close"]').addEventListener('click', () => dialog.close());
   dialog.querySelector('[data-viewer="prev"]').addEventListener('click', () => view(index - 1));
   dialog.querySelector('[data-viewer="next"]').addEventListener('click', () => view(index + 1));

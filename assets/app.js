@@ -1,4 +1,4 @@
-import './map-controls.js';
+import './district-demo.js';
 import './photo-viewer.js';
 
 const legacyRoutes = new Map([

@@ -26,7 +26,8 @@ async function openPortfolio(page, errors) {
   });
   await page.goto(url);
   await page.evaluate(() => document.fonts.ready);
-  await page.locator('.map-still').evaluate(photo => photo.decode());
+  const photo = await page.locator('.hero-photograph img').elementHandle();
+  await page.waitForFunction(image => image.complete && image.naturalWidth > 0, photo, { timeout: 8000 });
 }
 
 async function assertLayout(page, width, height) {
@@ -69,7 +70,6 @@ async function assertLayout(page, width, height) {
           await screen.scrollIntoViewIfNeeded();
           const element = await screen.elementHandle();
           await page.waitForFunction(image => image.complete && image.naturalWidth > 0, element, { timeout: 8000 });
-          await screen.evaluate(image => image.decode());
         }
         await page.goBack();
       }
@@ -78,7 +78,8 @@ async function assertLayout(page, width, height) {
       const photos = page.locator('.gallery-grid img');
       for (const photo of await photos.all()) {
         await photo.scrollIntoViewIfNeeded();
-        await photo.evaluate(image => image.decode());
+        const element = await photo.elementHandle();
+        await page.waitForFunction(image => image.complete && image.naturalWidth > 0, element, { timeout: 8000 });
         const box = await photo.boundingBox();
         const aspectRatio = await photo.evaluate(image => image.naturalHeight / image.naturalWidth);
         assert(Math.abs(box.height - box.width * aspectRatio) < 2, `Gallery image is distorted at ${width}px`);
@@ -107,14 +108,18 @@ async function assertLayout(page, width, height) {
     assert.equal(await keyboard.locator(':focus').textContent(), 'Skip to content');
     await keyboard.keyboard.press('Enter');
     assert.equal(await keyboard.locator(':focus').getAttribute('id'), 'main');
-    const keyboardMap = keyboard.locator('#district-map');
-    assert.equal(await keyboardMap.isVisible(), true);
-    await keyboardMap.focus();
-    await keyboard.keyboard.press('ArrowRight');
-    assert.match(await keyboard.locator('#map-status').textContent(), /column 2/);
+    const example = keyboard.locator('.district-demo');
+    const moveLines = example.getByRole('button', { name: 'Move the lines' });
+    await moveLines.focus();
+    const tokens = await example.locator('[data-group]').evaluateAll(voters => voters.map(voter => voter.outerHTML));
+    assert.equal(tokens.length, 36);
     await keyboard.keyboard.press('Enter');
-    await keyboard.waitForFunction(() => document.getElementById('map-count').value === 'Map 2 of 2');
-    assert.equal(await keyboardMap.evaluate(map => map.getAnimations({ subtree: true }).length), 0);
+    await example.getByText('2 of 3 districts').waitFor();
+    assert.equal(await example.locator('[data-layout="horizontal"]').isVisible(), true);
+    assert.deepEqual(await example.locator('[data-group]').evaluateAll(voters => voters.map(voter => voter.outerHTML)), tokens);
+    await example.getByRole('button', { name: 'Restore the original lines' }).press('Enter');
+    await example.getByText('1 of 3 districts').waitFor();
+    assert.equal(await example.locator('[data-layout="vertical"]').isVisible(), true);
 
     await keyboard.locator('#photos').evaluate(section => section.scrollIntoView());
     await keyboard.waitForFunction(() => document.querySelector('a[href="#photos"][aria-current="location"]'));
@@ -135,43 +140,14 @@ async function assertLayout(page, width, height) {
     await viewer.getByRole('heading', { name: 'Campus light' }).waitFor();
     await keyboard.keyboard.press('Escape');
     await keyboard.waitForFunction(() => document.activeElement === document.querySelector('.gallery-grid a'));
-    await keyboard.getByRole('button', { name: 'Surprise me' }).click();
-    await viewer.locator('img').waitFor({ state: 'visible' });
-    assert.notEqual(await viewer.getByRole('heading').textContent(), 'Campus light');
-    await viewer.getByRole('button', { name: 'Close' }).click();
     await keyboard.goto(new URL('#resume/product', url).href);
     await keyboard.waitForURL('**/#husky-marketplace');
 
-    const interactive = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
-    await openPortfolio(interactive, errors);
-    const map = interactive.locator('#district-map');
-    const cell = map.locator('[data-cell="45"]');
-    const boundary = map.locator('.map-border');
-    const initialBoundary = await boundary.getAttribute('d');
-    await cell.hover();
-    assert.equal(await interactive.locator('#map-count').textContent(), 'Map 1 of 1');
-    assert.equal(await boundary.getAttribute('d'), initialBoundary);
-    assert.match(await interactive.locator('#map-detail').textContent(), /36 precincts/);
-    await cell.click();
-    await interactive.waitForFunction(() => document.getElementById('map-count').value === 'Map 2 of 2');
-    const newBoundary = await boundary.getAttribute('d');
-    assert.notEqual(newBoundary, initialBoundary);
-    await interactive.getByRole('button', { name: 'Show changes' }).click();
-    assert((await map.locator('.precinct-changed').count()) > 0);
-    await interactive.getByRole('button', { name: 'Undo' }).click();
-    assert.equal(await boundary.getAttribute('d'), initialBoundary);
-    await interactive.getByRole('button', { name: 'Redo' }).click();
-    assert.equal(await boundary.getAttribute('d'), newBoundary);
-    await interactive.getByRole('button', { name: 'Reset' }).click();
-    assert.equal(await boundary.getAttribute('d'), initialBoundary);
-    assert.equal(await interactive.getByRole('button', { name: 'Redo' }).isDisabled(), true);
-    await interactive.close();
-
     const touch = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
     await openPortfolio(touch, errors);
-    await touch.locator('#district-map [data-cell="45"]').tap();
-    await touch.waitForFunction(() => document.getElementById('map-count').value === 'Map 2 of 2');
-    await touch.getByRole('button', { name: 'Browse photos' }).tap();
+    await touch.getByRole('button', { name: 'Move the lines' }).tap();
+    await touch.getByText('2 of 3 districts').waitFor();
+    await touch.getByRole('button', { name: 'Browse all 15 photos' }).tap();
     const touchViewer = touch.locator('.photo-viewer');
     await touchViewer.locator('img').waitFor({ state: 'visible' });
     await touchViewer.locator('.viewer-picture').evaluate(picture => {
@@ -190,8 +166,9 @@ async function assertLayout(page, width, height) {
     const staticPage = await browser.newPage({ javaScriptEnabled: false });
     await openPortfolio(staticPage, errors);
     assert.equal(await staticPage.locator('.case-study').count(), 4);
-    assert.equal(await staticPage.locator('.map-still').isVisible(), true);
-    assert.equal(await staticPage.getByRole('button', { name: 'Draw a map' }).count(), 0);
+    assert.equal(await staticPage.locator('.hero-photograph img').isVisible(), true);
+    assert.equal(await staticPage.getByRole('button', { name: 'Move the lines' }).count(), 0);
+    assert.equal(await staticPage.locator('.district-demo noscript p').isVisible(), true);
     assert.equal(await staticPage.locator('.gallery-grid a').first().getAttribute('href'), 'assets/photos/web/photo-11-campus-light-880.webp');
     assert.equal(await staticPage.locator('.hero-actions').getByRole('link', { name: 'View résumé (PDF)', exact: true }).getAttribute('href'), 'assets/resume.pdf');
     const response = await staticPage.request.get(new URL('assets/resume.pdf', url).href);

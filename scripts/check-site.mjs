@@ -19,8 +19,23 @@ for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) {
   assert(ids.includes(id), `Missing anchor target #${id}`);
 }
 assert.equal(Array.from(html.matchAll(/<article class="case-study"/g)).length, 4);
-assert.match(html, /id="district-map"/);
-assert.ok(localAssets.has('assets/atlas/geometry.svg'));
+assert.match(html, /id="vote-map"/);
+assert.match(html, /<h1 id="name">Binafsha Bakhramova<\/h1>/);
+const voters = Array.from(html.matchAll(/data-group="([OT])" data-row="(\d)" data-col="(\d)"/g),
+  ([, group, row, col]) => ({ group, row: Number(row), col: Number(col) }));
+assert.equal(voters.length, 36);
+assert.equal(new Set(voters.map(voter => 6 * voter.row + voter.col)).size, 36);
+assert.equal(voters.filter(voter => voter.group === 'O').length, 18);
+for (const [axis, expected] of [['col', 1], ['row', 2]]) {
+  let orangeWins = 0;
+  for (let district = 0; district < 3; district++) {
+    const districtVoters = voters.filter(voter => Math.floor(voter[axis] / 2) === district);
+    assert.equal(districtVoters.length, 12);
+    if (districtVoters.filter(voter => voter.group === 'O').length > 6) orangeWins++;
+  }
+  assert.equal(orangeWins, expected);
+}
+console.log('Verified fixed voters, equal district sizes, and both example outcomes.');
 assert.ok(!/Selected work|Plate \d+/i.test(html));
 assert.ok(html.includes('mailto:bakhramova.b@northeastern.edu'));
 assert.ok(html.includes('href="assets/resume.pdf" download'));

@@ -1,33 +1,27 @@
-# Binafsha Bakhramova’s personal atlas
+# Binafsha Bakhramova’s portfolio
 
-## Opening
+## What the opening explains
 
-Detecting geometry is a flat cartographic print the visitor can edit. Districts have quiet, muted fills, brighter boundaries, and a fine network of irregular precinct lines. Shared precinct corners stay fixed, so the only thing that changes when a map is drawn is the assignment of precincts to districts. Nearby contour lines and marginal ticks frame the map without implying a real location.
+Binafsha is from Brooklyn and studies business administration and political science at Northeastern. Her work makes questions about places concrete: who a congressional map represents, what Boston’s air sensors report, and what software can do for students. Start with her full name, a short introduction in her voice, and direct résumé and email links. Pair it with her own Public Garden photograph. Its caption identifies the place and who took the photograph.
 
-Fictional precincts have equal populations. A randomized spanning tree divides a joined district pair into connected districts of 36 precincts. Select a precinct on the map or press Draw a map. Undo and redo move through the current session’s maps, Reset restores the starting map, and Show changes compares the current map with its predecessor. The map and its controls sit beside a readable introduction, résumé, and email. The projects begin with Gerrymander Detector and follow in full, with direct section links that use project names.
+## Visual direction
 
-## Palette and type
+Use a light, cool green reading surface, dark pine text, and rust for links and data. Gloock stays on the larger editorial headings. Set the full name and controls in a clear sans-serif. Photography brings the warmth. Use horizontal space and natural photo proportions. Give sections one clear title and let the work provide the visual character.
 
-| Token | Value | Use |
+| Color | Value | Use |
 | --- | --- | --- |
-| Carbon | `#171a17` | Opening and project backgrounds |
-| Stone | `#eee7d7` | Text and light editorial sections |
-| Amber | `#f2b371` | Links, focus, and the map’s warm face color |
-| Oxide | `#96483b` | Print details and chart marks |
-| Moss | `#738878` | Contour lines and muted green map surfaces |
-
-Keep Gloock for the name and project titles. Set long text in the system sans and labels in IBM Plex Mono. The dark green and warm light come from the street and campus photographs.
+| Paper green | `#edf0e8` | Opening and pages |
+| Pine ink | `#1d2924` | Text and gallery background |
+| Mist | `#e1e7dc` | About and experiment |
+| Cedar | `#6b3528` | Links and accents |
+| Bay | `#1d5a61` | One fictional voting group |
 
 ## Projects
 
-Use application screenshots as the first visual evidence. Start with the project itself and retain its location and role alongside the title. Put the redistricting dashboard and results together. Lead Common SENSES with its Blue Hill Avenue sensor map and identify any demo labels preserved in the capture. Use the project's own employment dashboard screen for TBCA. Put the deployed marketplace alongside Binafsha’s role and the interface she built. Case copy, source links, and diagrams remain readable below the visual evidence. Keep photography in its own section, with original color and full frames.
+Each project opens with a plain description of Binafsha’s contribution and the question it helps answer. Keep the real screenshots, research figures, and methods available in the case studies. Use location names, useful image captions, and ordinary-size text. Preserve the existing project links and section anchors.
 
-Use the Home, Projects, About, Photos, Contact, and résumé paths already on the site. Preserve legacy URLs and the standalone map.
+The redistricting example belongs with Gerrymander Detector. The reader sees 36 fictional voters split into two groups and three equal districts. The button changes the boundaries once and shows the resulting district wins. Switching back is the same button. Fixed voter marks and the comparison sentence make it clear what the movement actually changes. The example illustrates the idea behind the real project. It uses no Texas election data and does not reproduce the study’s sampling algorithm.
 
 ## Field observations
 
-Open a photograph in a full-frame viewer to read its place and capture date. Browse with Previous and Next, the left and right arrow keys, or a horizontal swipe. Surprise me opens another photo from the same collection. The viewer keeps the original proportions and returns keyboard focus to the link or button that opened it.
-
-## Motion and performance
-
-The map repaints on interaction rather than on a timer. A short tint marks newly reassigned precincts and fades in place. Hover highlights the district under the cursor without drawing automatically. Reduced motion skips the tint while preserving the controls. With scripting unavailable, the map opens as a still and the photo links go directly to their image files.
+Keep the name and let the photographs carry the section. Show verified places and dates in captions. Provide a single browse button and a full-frame viewer with Previous, Next, arrow keys, and swipe. The viewer returns focus to the photo or button that opened it. Without JavaScript, links open the original image views and the district example explains both outcomes in plain text.
